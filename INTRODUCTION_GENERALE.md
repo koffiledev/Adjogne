@@ -1,0 +1,3 @@
+# INTRODUCTION GÉNÉRALE
+
+À l'ère de la transformation numérique, les entreprises peinent à gérer efficacement leurs stocks, ventes et clients. La digitalisation des processus de gestion apparaît comme une solution incontournable pour optimiser les opérations quotidiennes et offrir une visibilité en temps réel sur les performances de l'entreprise. Ce mémoire, réalisé dans le cadre de la Licence Professionnelle en Génie Logiciel à l'IPNET Institute of Technology, présente la conception et la réalisation d'une plateforme web SaaS de gestion commerciale. Développée avec Laravel et Vue.js, l'application permet d'automatiser les processus, d'offrir un tableau de bord et des rapports, avec authentification, gestion des équipes et abonnement avec période d'essai gratuite.

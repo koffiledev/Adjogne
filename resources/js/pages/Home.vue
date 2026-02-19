@@ -176,6 +176,7 @@
                             <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mt-2 font-medium">par mois</p>
                         </div>
                         <div class="border-t-2 border-black dark:border-gray-600 pt-4 sm:pt-5 md:pt-6 mb-4 sm:mb-5 md:mb-6">
+                            <h4 class="text-sm sm:text-base font-black text-black dark:text-white mb-3 sm:mb-4 uppercase tracking-wide">Fonctionnalités incluses</h4>
                             <ul class="space-y-3 sm:space-y-4">
                                 <li class="flex items-start gap-2 sm:gap-3">
                                     <svg class="w-5 h-5 sm:w-6 sm:h-6 text-yellow-500 dark:text-yellow-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3">
@@ -225,6 +226,7 @@
                             <p class="text-xs sm:text-sm text-gray-800 dark:text-gray-700 mt-2 font-medium">par mois</p>
                         </div>
                         <div class="border-t-2 border-black dark:border-gray-800 pt-4 sm:pt-5 md:pt-6 mb-4 sm:mb-5 md:mb-6">
+                            <h4 class="text-sm sm:text-base font-black text-black dark:text-gray-900 mb-3 sm:mb-4 uppercase tracking-wide">Fonctionnalités incluses</h4>
                             <ul class="space-y-3 sm:space-y-4">
                                 <li class="flex items-start gap-3">
                                     <svg class="w-6 h-6 text-black dark:text-gray-900 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3">
@@ -277,6 +279,7 @@
                             <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mt-2 font-medium">par mois</p>
                         </div>
                         <div class="border-t-2 border-black dark:border-gray-600 pt-4 sm:pt-5 md:pt-6 mb-4 sm:mb-5 md:mb-6">
+                            <h4 class="text-sm sm:text-base font-black text-black dark:text-white mb-3 sm:mb-4 uppercase tracking-wide">Fonctionnalités incluses</h4>
                             <ul class="space-y-3 sm:space-y-4">
                                 <li class="flex items-start gap-3">
                                     <svg class="w-6 h-6 text-yellow-500 dark:text-yellow-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3">
@@ -329,26 +332,31 @@
 
         <!-- CTA Section -->
         <section class="relative z-10 py-8 sm:py-10 sm:py-12 md:py-16 lg:py-20 xl:py-24 w-full overflow-x-hidden">
-            <div class="container mx-auto px-3 sm:px-4 sm:px-6 w-full max-w-full box-border">
-                <div class="max-w-5xl mx-auto bg-black dark:bg-gray-800 border-2 border-black dark:border-yellow-500/50 rounded-xl sm:rounded-2xl md:rounded-3xl p-4 sm:p-5 sm:p-6 md:p-8 lg:p-12 xl:p-16 shadow-[4px_4px_0px_0px_rgba(234,179,8,1)] dark:shadow-[4px_4px_0px_0px_rgba(234,179,8,0.5)] sm:shadow-[6px_6px_0px_0px_rgba(234,179,8,1)] md:shadow-[8px_8px_0px_0px_rgba(234,179,8,1)] transition-colors duration-200 mx-2 sm:mx-0">
+            <div class="container mx-auto px-3 sm:px-4 sm:px-6 w-full max-w-full box-border flex justify-center">
+                <div class="max-w-5xl w-full bg-black dark:bg-gray-800 border-2 border-black dark:border-yellow-500/50 rounded-xl sm:rounded-2xl md:rounded-3xl p-4 sm:p-5 sm:p-6 md:p-8 lg:p-12 xl:p-16 shadow-[4px_4px_0px_0px_rgba(234,179,8,1)] dark:shadow-[4px_4px_0px_0px_rgba(234,179,8,0.5)] sm:shadow-[6px_6px_0px_0px_rgba(234,179,8,1)] md:shadow-[8px_8px_0px_0px_rgba(234,179,8,1)] transition-colors duration-200">
                     <div class="text-center space-y-3 sm:space-y-4 md:space-y-5 lg:space-y-6">
-                        <h2 class="text-xl sm:text-2xl md:text-3xl lg:text-4xl xl:text-5xl 2xl:text-6xl font-black text-white px-2">
+                        <h2 class="text-xl sm:text-2xl md:text-3xl lg:text-4xl xl:text-5xl 2xl:text-6xl font-black text-white">
                             Prêt à transformer votre
                             <span class="text-yellow-400 dark:text-yellow-300"> business</span> ?
                         </h2>
-                        <p class="text-sm sm:text-base md:text-lg lg:text-xl text-gray-300 dark:text-gray-400 max-w-2xl mx-auto font-medium px-4">
+                        <p class="text-sm sm:text-base md:text-lg lg:text-xl text-gray-300 dark:text-gray-400 max-w-2xl mx-auto font-medium">
                             Rejoignez des milliers d'entreprises qui nous font confiance pour optimiser leur croissance.
                         </p>
-                        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 pt-3 sm:pt-4 md:pt-5 lg:pt-6 px-4">
+                        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 pt-3 sm:pt-4 md:pt-5 lg:pt-6">
                             <router-link
                                 to="/register?from=pricing"
                                 class="inline-flex justify-center px-5 sm:px-6 md:px-8 lg:px-10 py-3 sm:py-4 md:py-5 bg-yellow-400 dark:bg-yellow-500 text-black dark:text-gray-900 rounded-lg sm:rounded-xl font-bold text-sm sm:text-base md:text-lg border-2 border-yellow-400 dark:border-yellow-400 shadow-[3px_3px_0px_0px_rgba(234,179,8,1)] sm:shadow-[4px_4px_0px_0px_rgba(234,179,8,1)] hover:shadow-[5px_5px_0px_0px_rgba(234,179,8,1)] sm:hover:shadow-[6px_6px_0px_0px_rgba(234,179,8,1)] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all duration-200 w-full sm:w-auto"
                             >
                                 Commencer gratuitement
                             </router-link>
-                            <button class="px-5 sm:px-6 md:px-8 lg:px-10 py-3 sm:py-4 md:py-5 bg-black dark:bg-gray-700 text-white rounded-lg sm:rounded-xl font-bold text-sm sm:text-base md:text-lg border-2 border-white dark:border-gray-500 shadow-[3px_3px_0px_0px_rgba(255,255,255,1)] dark:shadow-[3px_3px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-[5px_5px_0px_0px_rgba(255,255,255,1)] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all duration-200 w-full sm:w-auto">
+                            <a
+                                href="https://wa.me/22891959720"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="inline-flex justify-center px-5 sm:px-6 md:px-8 lg:px-10 py-3 sm:py-4 md:py-5 bg-black dark:bg-gray-700 text-white rounded-lg sm:rounded-xl font-bold text-sm sm:text-base md:text-lg border-2 border-white dark:border-gray-500 shadow-[3px_3px_0px_0px_rgba(255,255,255,1)] dark:shadow-[3px_3px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-[5px_5px_0px_0px_rgba(255,255,255,1)] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all duration-200 w-full sm:w-auto"
+                            >
                                 Contacter l'équipe
-                            </button>
+                            </a>
                         </div>
                     </div>
                 </div>

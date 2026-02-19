@@ -20,6 +20,7 @@
                     <p class="text-sm text-gray-600 mt-2 font-medium">par mois</p>
                 </div>
                 <div class="border-t-2 border-black pt-6 mb-6">
+                    <h4 class="text-base font-black text-black mb-4 uppercase tracking-wide">Fonctionnalités incluses</h4>
                     <ul class="space-y-4">
                         <li class="flex items-start gap-3">
                             <svg class="w-6 h-6 text-yellow-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3">
@@ -70,6 +71,7 @@
                     <p class="text-sm text-gray-800 mt-2 font-medium">par mois</p>
                 </div>
                 <div class="border-t-2 border-black pt-6 mb-6">
+                    <h4 class="text-base font-black text-black mb-4 uppercase tracking-wide">Fonctionnalités incluses</h4>
                     <ul class="space-y-4">
                         <li class="flex items-start gap-3">
                             <svg class="w-6 h-6 text-black flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3">
@@ -123,6 +125,7 @@
                     <p class="text-sm text-gray-600 mt-2 font-medium">par mois</p>
                 </div>
                 <div class="border-t-2 border-black pt-6 mb-6">
+                    <h4 class="text-base font-black text-black mb-4 uppercase tracking-wide">Fonctionnalités incluses</h4>
                     <ul class="space-y-4">
                         <li class="flex items-start gap-3">
                             <svg class="w-6 h-6 text-yellow-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3">

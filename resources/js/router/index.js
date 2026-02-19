@@ -26,6 +26,7 @@ import Paiement from '../pages/Paiement.vue';
 import Subscription from '../pages/Subscription.vue';
 import Team from '../pages/Team.vue';
 import VenteClient from '../pages/VenteClient.vue';
+import Facturations from '../pages/Facturations.vue';
 
 const routes = [
     {
@@ -179,6 +180,12 @@ const routes = [
         path: '/paiement',
         name: 'paiement',
         component: Paiement,
+        meta: { requiresAuth: true }
+    },
+    {
+        path: '/facturations',
+        name: 'facturations',
+        component: Facturations,
         meta: { requiresAuth: true }
     }
 ];

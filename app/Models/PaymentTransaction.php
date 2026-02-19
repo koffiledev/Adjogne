@@ -11,6 +11,8 @@ class PaymentTransaction extends Model
         'user_id',
         'transaction_id',
         'paygate_transaction_id',
+        'mobile_money_reference',
+        'payment_screenshot',
         'plan',
         'amount_cfa',
         'currency',

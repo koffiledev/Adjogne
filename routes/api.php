@@ -11,6 +11,7 @@ use App\Http\Controllers\ClientController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\SaleController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\UserPermissionController;
 
 // Route de test publique
 Route::get('/test', function () {
@@ -69,9 +70,17 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/invitations', [InvitationController::class, 'store'])->middleware('role:admin,manager');
     Route::delete('/invitations/{id}', [InvitationController::class, 'destroy'])->middleware('role:admin,manager');
 
+    // Permissions : admin uniquement
+    Route::get('/users/{userId}/permissions', [UserPermissionController::class, 'show'])->middleware('role:admin');
+    Route::put('/users/{userId}/permissions', [UserPermissionController::class, 'update'])->middleware('role:admin');
+
     // Paiement Mobile Money (PayGateGlobal)
+    Route::get('/payments', [PaymentController::class, 'index']);
     Route::post('/payments/init', [PaymentController::class, 'init']);
     Route::get('/payments/check', [PaymentController::class, 'check']);
+    Route::get('/payments/pending', [PaymentController::class, 'pending']);
+    Route::post('/payments/submit', [PaymentController::class, 'submit']);
+    Route::post('/payments/{transactionId}/confirm', [PaymentController::class, 'confirm'])->middleware('role:admin,manager');
 });
 
 // Route publique pour vérifier une invitation

@@ -267,7 +267,24 @@ export const invitationService = {
     },
 };
 
+export const permissionService = {
+    async getByUserId(userId) {
+        const response = await apiClient.get(`/users/${userId}/permissions`);
+        return response.data;
+    },
+
+    async update(userId, permissions) {
+        const response = await apiClient.put(`/users/${userId}/permissions`, { permissions });
+        return response.data;
+    },
+};
+
 export const paymentService = {
+    /** Récupérer toutes les facturations de l'utilisateur. */
+    async getAll() {
+        const response = await apiClient.get('/payments');
+        return response.data;
+    },
     /** Initialiser un paiement Mobile Money (PayGateGlobal). Retourne { payment_url, transaction_id }. */
     async init(plan) {
         const response = await apiClient.post('/payments/init', { plan });
@@ -277,6 +294,26 @@ export const paymentService = {
     async check(transactionId) {
         const response = await apiClient.get('/payments/check', { params: { transaction_id: transactionId } });
         return response;
+    },
+    /** Récupérer les paiements en attente de confirmation. */
+    async getPending() {
+        const response = await apiClient.get('/payments/pending');
+        return response.data;
+    },
+    /** Soumettre un paiement avec référence Mobile Money et capture d'écran. */
+    async submit(formData) {
+        const config = {
+            headers: {
+                'Content-Type': 'multipart/form-data',
+            },
+        };
+        const response = await apiClient.post('/payments/submit', formData, config);
+        return response.data;
+    },
+    /** Confirmer un paiement soumis (admin uniquement). */
+    async confirm(transactionId) {
+        const response = await apiClient.post(`/payments/${transactionId}/confirm`);
+        return response.data;
     },
 };
 

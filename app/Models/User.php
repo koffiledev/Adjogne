@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class User extends Authenticatable
 {
@@ -27,6 +28,7 @@ class User extends Authenticatable
         'subscription_plan',
         'trial_ends_at',
         'subscription_paid_at',
+        'subscription_expires_at',
         'business_type',
         'sector',
         'company_size',
@@ -54,6 +56,33 @@ class User extends Authenticatable
             'password' => 'hashed',
             'trial_ends_at' => 'datetime',
             'subscription_paid_at' => 'datetime',
+            'subscription_expires_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Get the user's permissions.
+     */
+    public function userPermission(): HasOne
+    {
+        return $this->hasOne(UserPermission::class);
+    }
+
+    /**
+     * Get user permissions or default permissions.
+     */
+    public function getPermissions(): array
+    {
+        $permission = $this->userPermission;
+        return $permission ? $permission->permissions : UserPermission::getDefaultPermissions();
+    }
+
+    /**
+     * Check if user has a specific permission.
+     */
+    public function hasPermission(string $permission): bool
+    {
+        $permissions = $this->getPermissions();
+        return $permissions[$permission] ?? false;
     }
 }

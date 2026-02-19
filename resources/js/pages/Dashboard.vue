@@ -125,158 +125,19 @@
             </div>
         </div>
 
-        <!-- Section Produits -->
+        <!-- Section 5 Dernières Ventes -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 sm:p-6 border-2 border-black dark:border-gray-600 mb-6 sm:mb-8 transition-colors duration-200 w-full overflow-x-hidden">
             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-0 mb-4 sm:mb-6">
-                <h2 class="text-xl sm:text-2xl font-semibold text-black dark:text-white">Produits</h2>
-                <div class="flex flex-col sm:flex-row gap-2 sm:gap-3 w-full sm:w-auto">
-                    <button
-                        @click="loadProducts"
-                        :disabled="loadingProducts"
-                        class="bg-yellow-400 dark:bg-yellow-500 hover:bg-yellow-500 dark:hover:bg-yellow-400 text-black font-medium py-2 px-3 sm:px-4 rounded-md transition-colors disabled:opacity-50 border-2 border-black dark:border-yellow-300 text-sm sm:text-base w-full sm:w-auto"
-                    >
-                        {{ loadingProducts ? 'Chargement...' : 'Actualiser' }}
-                    </button>
-                    <router-link
-                        to="/products/create"
-                        class="bg-black dark:bg-gray-800 hover:bg-gray-800 dark:hover:bg-gray-700 text-yellow-400 font-medium py-2 px-3 sm:px-4 rounded-md transition-colors border-2 border-black dark:border-gray-600 text-sm sm:text-base text-center w-full sm:w-auto"
-                    >
-                        Nouveau produit
-                    </router-link>
-                </div>
-            </div>
-
-            <div v-if="loadingProducts" class="text-center py-6 sm:py-8">
-                <div class="text-sm sm:text-base text-gray-700 dark:text-gray-300">Chargement des produits...</div>
-            </div>
-
-            <!-- Vue mobile : cartes -->
-            <div v-else-if="recentProducts.length > 0" class="block md:hidden space-y-3">
-                <div
-                    v-for="product in recentProducts"
-                    :key="product.id"
-                    @click="viewProduct(product.id)"
-                    class="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-4 border-2 border-gray-200 dark:border-gray-600 hover:border-yellow-400 dark:hover:border-yellow-500 transition-colors cursor-pointer"
-                >
-                    <div class="flex justify-between items-start mb-2">
-                        <h3 class="text-base font-bold text-black dark:text-white flex-1">{{ product.name }}</h3>
-                        <span v-if="canSeeStock" :class="product.stock <= 5 ? 'text-red-600 dark:text-red-400 font-bold' : 'text-gray-700 dark:text-gray-300'">
-                            Stock: {{ product.stock }}
-                        </span>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2 text-sm mb-2">
-                        <div>
-                            <span class="text-gray-600 dark:text-gray-400">Prix Min:</span>
-                            <span class="ml-1 font-medium text-black dark:text-white">{{ product.price_min ? formatPrice(product.price_min) + ' FCFA' : 'N/A' }}</span>
-                        </div>
-                        <div>
-                            <span class="text-gray-600 dark:text-gray-400">Prix Max:</span>
-                            <span class="ml-1 font-medium text-black dark:text-white">{{ product.price_max ? formatPrice(product.price_max) + ' FCFA' : 'N/A' }}</span>
-                        </div>
-                    </div>
-                    <p class="text-xs text-gray-600 dark:text-gray-400">{{ formatDate(product.created_at) }}</p>
-                </div>
-                <div v-if="products.length > 5" class="mt-4 text-center">
-                    <router-link
-                        to="/products"
-                        class="text-yellow-500 dark:text-yellow-400 hover:text-yellow-600 dark:hover:text-yellow-300 font-medium underline text-sm"
-                    >
-                        Voir tous les produits ({{ products.length }})
-                    </router-link>
-                </div>
-            </div>
-
-            <!-- Vue desktop : tableau -->
-            <div v-else-if="recentProducts.length > 0" class="hidden md:block overflow-x-auto w-full">
-                <table class="min-w-full divide-y divide-gray-300 dark:divide-gray-600 border-2 border-black dark:border-gray-600 w-full">
-                    <thead class="bg-black dark:bg-gray-700">
-                        <tr>
-                            <th class="px-4 lg:px-6 py-3 text-left text-xs font-medium text-yellow-400 uppercase tracking-wider">
-                                Nom
-                            </th>
-                            <th class="px-4 lg:px-6 py-3 text-left text-xs font-medium text-yellow-400 uppercase tracking-wider">
-                                Prix Min
-                            </th>
-                            <th class="px-4 lg:px-6 py-3 text-left text-xs font-medium text-yellow-400 uppercase tracking-wider">
-                                Prix Max
-                            </th>
-                            <th v-if="canSeeStock" class="px-4 lg:px-6 py-3 text-left text-xs font-medium text-yellow-400 uppercase tracking-wider">
-                                Stock
-                            </th>
-                            <th class="px-4 lg:px-6 py-3 text-left text-xs font-medium text-yellow-400 uppercase tracking-wider">
-                                Date de création
-                            </th>
-                        </tr>
-                    </thead>
-                    <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-300 dark:divide-gray-600">
-                        <tr v-for="product in recentProducts" :key="product.id" @click="viewProduct(product.id)" class="hover:bg-yellow-50 dark:hover:bg-gray-700 transition-colors cursor-pointer">
-                            <td class="px-4 lg:px-6 py-4 whitespace-nowrap text-sm font-medium text-black dark:text-white">
-                                {{ product.name }}
-                            </td>
-                            <td class="px-4 lg:px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300">
-                                {{ product.price_min ? formatPrice(product.price_min) + ' FCFA' : 'N/A' }}
-                            </td>
-                            <td class="px-4 lg:px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300">
-                                {{ product.price_max ? formatPrice(product.price_max) + ' FCFA' : 'N/A' }}
-                            </td>
-                            <td v-if="canSeeStock" class="px-4 lg:px-6 py-4 whitespace-nowrap text-sm">
-                                <span :class="product.stock <= 5 ? 'text-red-600 dark:text-red-400 font-bold' : 'text-gray-700 dark:text-gray-300'">
-                                    {{ product.stock }}
-                                </span>
-                            </td>
-                            <td class="px-4 lg:px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300">
-                                {{ formatDate(product.created_at) }}
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-                <div v-if="products.length > 5" class="mt-4 text-center">
-                    <router-link
-                        to="/products"
-                        class="text-yellow-500 dark:text-yellow-400 hover:text-yellow-600 dark:hover:text-yellow-300 font-medium underline"
-                    >
-                        Voir tous les produits ({{ products.length }})
-                    </router-link>
-                </div>
-            </div>
-
-            <div v-else class="text-center py-6 sm:py-8 text-gray-700 dark:text-gray-300">
-                <svg class="w-12 h-12 sm:w-16 sm:h-16 mx-auto text-gray-400 dark:text-gray-500 mb-3 sm:mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-                </svg>
-                <p class="text-base sm:text-lg font-medium mb-2">Aucun produit</p>
-                <p class="text-xs sm:text-sm mb-4">Commencez par créer votre premier produit</p>
+                <h2 class="text-xl sm:text-2xl font-semibold text-black dark:text-white">5 Dernières Ventes</h2>
                 <router-link
-                    to="/products/create"
-                    class="inline-block bg-yellow-400 dark:bg-yellow-500 hover:bg-yellow-500 dark:hover:bg-yellow-400 text-black font-medium py-2 px-3 sm:px-4 rounded-md transition-colors border-2 border-black dark:border-yellow-300 text-sm sm:text-base"
+                    to="/vente-client"
+                    class="bg-black dark:bg-gray-800 hover:bg-gray-800 dark:hover:bg-gray-700 text-yellow-400 font-medium py-2 px-3 sm:px-4 rounded-md transition-colors border-2 border-black dark:border-gray-600 text-sm sm:text-base text-center w-full sm:w-auto"
                 >
-                    Créer un produit
+                    Nouvelle vente
                 </router-link>
             </div>
-        </div>
 
-        <!-- Section Ventes Récentes -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 sm:p-6 border-2 border-black dark:border-gray-600 transition-colors duration-200 w-full overflow-x-hidden">
-            <div class="flex justify-between items-center mb-6">
-                <h2 class="text-2xl font-semibold text-black dark:text-white">Ventes Récentes</h2>
-                <div class="flex gap-3">
-                    <button
-                        @click="loadSales"
-                        :disabled="loadingSales"
-                        class="bg-yellow-400 dark:bg-yellow-500 hover:bg-yellow-500 dark:hover:bg-yellow-400 text-black font-medium py-2 px-4 rounded-md transition-colors disabled:opacity-50 border-2 border-black dark:border-yellow-300"
-                    >
-                        {{ loadingSales ? 'Chargement...' : 'Actualiser' }}
-                    </button>
-                    <router-link
-                        to="/vente-client"
-                        class="bg-black dark:bg-gray-800 hover:bg-gray-800 dark:hover:bg-gray-700 text-yellow-400 font-medium py-2 px-4 rounded-md transition-colors border-2 border-black dark:border-gray-600"
-                    >
-                        Nouvelle vente
-                    </router-link>
-                </div>
-            </div>
-
-            <div v-if="loadingSales" class="text-center py-6 sm:py-8">
+            <div v-if="loading" class="text-center py-6 sm:py-8">
                 <div class="text-sm sm:text-base text-gray-700 dark:text-gray-300">Chargement des ventes...</div>
             </div>
 
@@ -285,7 +146,8 @@
                 <div
                     v-for="sale in recentSales"
                     :key="sale.id"
-                    class="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-4 border-2 border-gray-200 dark:border-gray-600 hover:border-yellow-400 dark:hover:border-yellow-500 transition-colors"
+                    @click="viewSale(sale.id)"
+                    class="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-4 border-2 border-gray-200 dark:border-gray-600 hover:border-yellow-400 dark:hover:border-yellow-500 transition-colors cursor-pointer"
                 >
                     <div class="flex justify-between items-start mb-2">
                         <div class="flex-1 min-w-0">
@@ -342,7 +204,7 @@
                         </tr>
                     </thead>
                     <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-300 dark:divide-gray-600">
-                        <tr v-for="sale in recentSales" :key="sale.id" class="hover:bg-yellow-50 dark:hover:bg-gray-700 transition-colors">
+                        <tr v-for="sale in recentSales" :key="sale.id" @click="viewSale(sale.id)" class="hover:bg-yellow-50 dark:hover:bg-gray-700 transition-colors cursor-pointer">
                             <td class="px-4 lg:px-6 py-4 whitespace-nowrap text-sm font-medium text-black dark:text-white">
                                 {{ sale.reference }}
                             </td>
@@ -389,6 +251,7 @@
                 </router-link>
             </div>
         </div>
+
     </AppLayout>
 </template>
 
@@ -397,16 +260,12 @@ import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import AppLayout from '../components/AppLayout.vue';
 import { useAuth } from '../composables/useAuth';
-import { useRole } from '../composables/useRole';
 import { productService, saleService } from '../services/api';
 import { TRIAL_DAYS } from '../config/trial';
 
 const router = useRouter();
 const { user, fetchUser } = useAuth();
-const { canSeeStock } = useRole();
 const loading = ref(false);
-const loadingProducts = ref(false);
-const loadingSales = ref(false);
 const products = ref([]);
 const sales = ref([]);
 const currentDate = ref(new Date());
@@ -460,17 +319,12 @@ const totalRevenue = computed(() => {
     }, 0);
 });
 
-const recentProducts = computed(() => {
-    return products.value
-        .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
-        .slice(0, 5);
-});
-
 const recentSales = computed(() => {
     return sales.value
         .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
         .slice(0, 5);
 });
+
 
 const trialTimeRemaining = computed(() => {
     if (!user.value) {
@@ -512,26 +366,24 @@ const trialTimeRemaining = computed(() => {
 });
 
 const loadProducts = async () => {
-    loadingProducts.value = true;
     try {
         const response = await productService.getAll();
-        products.value = response;
+        products.value = Array.isArray(response) ? response : [];
+        console.log('Produits chargés:', products.value.length);
     } catch (error) {
         console.error('Erreur lors du chargement des produits:', error);
-    } finally {
-        loadingProducts.value = false;
+        products.value = [];
     }
 };
 
 const loadSales = async () => {
-    loadingSales.value = true;
     try {
         const response = await saleService.getAll();
-        sales.value = response;
+        sales.value = Array.isArray(response) ? response : [];
+        console.log('Ventes chargées:', sales.value.length);
     } catch (error) {
         console.error('Erreur lors du chargement des ventes:', error);
-    } finally {
-        loadingSales.value = false;
+        sales.value = [];
     }
 };
 
@@ -559,13 +411,10 @@ const formatDate = (dateString) => {
     });
 };
 
-const viewProduct = (productId) => {
-    router.push(`/products/${productId}`);
-};
-
 const viewSale = (saleId) => {
     router.push(`/sales/${saleId}`);
 };
+
 
 const refreshData = async () => {
     loading.value = true;
@@ -590,8 +439,12 @@ onMounted(async () => {
     loading.value = true;
     try {
         await fetchUser();
-        await loadProducts();
-        await loadSales();
+        
+        // Charger les données en parallèle pour améliorer les performances
+        await Promise.all([
+            loadProducts(),
+            loadSales()
+        ]);
 
         // Horloge : mise à jour chaque seconde
         updateClock();
@@ -602,6 +455,7 @@ onMounted(async () => {
         }, 60000);
     } catch (error) {
         console.error('Erreur lors du chargement des données:', error);
+        alert('Erreur lors du chargement des données. Veuillez actualiser la page.');
     } finally {
         loading.value = false;
     }

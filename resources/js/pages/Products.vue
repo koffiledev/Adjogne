@@ -46,83 +46,37 @@
                         :key="product.id"
                         class="border-b-2 border-black dark:border-gray-600 last:border-b-0 hover:bg-yellow-50 dark:hover:bg-gray-700 transition-colors"
                     >
-                        <div class="p-6 flex justify-between items-start">
-                            <!-- Image du produit -->
-                            <div v-if="product.image" class="w-20 h-20 flex-shrink-0 mr-4">
-                                <img
-                                    :src="`/storage/${product.image}`"
-                                    :alt="product.name"
-                                    class="w-full h-full object-cover rounded-xl border-2 border-black dark:border-gray-600"
-                                />
-                            </div>
-                            <div class="flex-1">
-                                <div class="flex items-start gap-4 mb-3 flex-wrap">
-                                    <h3 class="text-xl font-bold text-black dark:text-white">{{ product.name }}</h3>
-                                    <span
-                                        v-if="product.stock > 0"
-                                        class="px-3 py-1 bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold rounded-full border-2 border-green-600 dark:border-green-500"
-                                    >
-                                        En stock
-                                    </span>
-                                    <span
-                                        v-else
-                                        class="px-3 py-1 bg-red-100 dark:bg-red-900/40 text-red-800 dark:text-red-300 text-xs font-bold rounded-full border-2 border-red-600 dark:border-red-500"
-                                    >
-                                        Rupture
-                                    </span>
-                                    <span
-                                        v-if="product.is_perishable"
-                                        class="px-3 py-1 bg-orange-100 dark:bg-orange-900/40 text-orange-800 dark:text-orange-300 text-xs font-bold rounded-full border-2 border-orange-600 dark:border-orange-500 flex items-center gap-1"
-                                        title="Produit périssable"
-                                    >
-                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                        </svg>
-                                        Périssable
-                                    </span>
+                        <div class="p-5 flex justify-between items-center gap-4">
+                            <router-link
+                                :to="`/products/${product.id}`"
+                                class="flex flex-1 items-center gap-4 min-w-0 cursor-pointer group"
+                            >
+                                <!-- Image du produit -->
+                                <div v-if="product.image" class="w-14 h-14 flex-shrink-0">
+                                    <img
+                                        :src="`/storage/${product.image}`"
+                                        :alt="product.name"
+                                        class="w-full h-full object-cover rounded-lg border-2 border-black dark:border-gray-600"
+                                    />
                                 </div>
-                                <p v-if="product.description" class="text-gray-600 dark:text-gray-300 mb-3">
-                                    {{ product.description }}
-                                </p>
-                                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
-                                    <div>
-                                        <span class="font-semibold text-gray-600 dark:text-gray-400">Prix:</span>
-                                        <span class="ml-2 font-bold text-black dark:text-white">
-                                            <span v-if="product.price_min && product.price_max">
-                                                {{ formatPrice(product.price_min) }} - {{ formatPrice(product.price_max) }} FCFA
-                                            </span>
-                                            <span v-else-if="product.price_min">
-                                                {{ formatPrice(product.price_min) }} FCFA
-                                            </span>
-                                            <span v-else-if="product.price_max">
-                                                {{ formatPrice(product.price_max) }} FCFA
-                                            </span>
-                                            <span v-else class="text-gray-400 dark:text-gray-500">Non défini</span>
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <h3 class="text-lg font-bold text-black dark:text-white truncate group-hover:text-yellow-600 dark:group-hover:text-yellow-400 transition-colors">{{ product.name }}</h3>
+                                        <span
+                                            v-if="product.is_perishable"
+                                            class="inline-flex items-center gap-1 px-2 py-0.5 bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 text-xs font-semibold rounded-full border border-amber-500 dark:border-amber-600"
+                                            title="Produit périssable"
+                                        >
+                                            <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                            </svg>
+                                            Périssable
                                         </span>
                                     </div>
-                                    <div>
-                                        <span class="font-semibold text-gray-600 dark:text-gray-400">Stock:</span>
-                                        <span class="ml-2 font-bold" :class="product.stock > 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'">
-                                            {{ product.stock }}
-                                        </span>
-                                    </div>
-                                    <div v-if="product.sku">
-                                        <span class="font-semibold text-gray-600 dark:text-gray-400">SKU:</span>
-                                        <span class="ml-2 font-medium text-gray-700 dark:text-gray-300">{{ product.sku }}</span>
-                                    </div>
-                                    <div v-if="product.expiry_date">
-                                        <span class="font-semibold text-gray-600 dark:text-gray-400">Expire le:</span>
-                                        <span class="ml-2 font-medium" :class="isExpiringSoon(product.expiry_date) ? 'text-red-600 dark:text-red-400' : 'text-gray-700 dark:text-gray-300'">
-                                            {{ formatDate(product.expiry_date) }}
-                                        </span>
-                                    </div>
-                                    <div>
-                                        <span class="font-semibold text-gray-600 dark:text-gray-400">Créé le:</span>
-                                        <span class="ml-2 text-gray-500 dark:text-gray-400">{{ formatDate(product.created_at) }}</span>
-                                    </div>
+                                    <p v-if="product.sku" class="text-sm text-gray-600 dark:text-gray-400 font-mono mt-0.5 truncate">{{ product.sku }}</p>
                                 </div>
-                            </div>
-                            <div v-if="canManageProducts" class="flex gap-2 ml-4">
+                            </router-link>
+                            <div v-if="canManageProducts" class="flex gap-2 flex-shrink-0">
                                 <button
                                     @click="editProduct(product)"
                                     class="px-4 py-2 bg-white dark:bg-gray-700 text-black dark:text-white font-bold rounded-xl border-2 border-black dark:border-gray-600 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.1)] hover:bg-gray-50 dark:hover:bg-gray-600 transition-all duration-200 flex items-center gap-2"
@@ -244,28 +198,6 @@ const handleDelete = async (product) => {
     }
 };
 
-const formatPrice = (price) => {
-    return new Intl.NumberFormat('fr-FR').format(price);
-};
-
-const formatDate = (dateString) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('fr-FR', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
-    });
-};
-
-// Vérifier si un produit expire bientôt (dans les 7 jours)
-const isExpiringSoon = (expiryDate) => {
-    if (!expiryDate) return false;
-    const today = new Date();
-    const expiry = new Date(expiryDate);
-    const daysUntilExpiry = Math.ceil((expiry - today) / (1000 * 60 * 60 * 24));
-    return daysUntilExpiry <= 7 && daysUntilExpiry >= 0;
-};
-
 onMounted(async () => {
     if (!user.value) {
         router.push('/login');
@@ -273,12 +205,3 @@ onMounted(async () => {
     await loadProducts();
 });
 </script>
-
-<style scoped>
-.line-clamp-2 {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-}
-</style>

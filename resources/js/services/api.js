@@ -243,11 +243,6 @@ export const saleService = {
         const response = await apiClient.post('/sales', data);
         return response.data;
     },
-
-    async delete(id) {
-        const response = await apiClient.delete(`/sales/${id}`);
-        return response.data;
-    },
 };
 
 export const invitationService = {
@@ -269,6 +264,19 @@ export const invitationService = {
     async delete(id) {
         const response = await apiClient.delete(`/invitations/${id}`);
         return response.data;
+    },
+};
+
+export const paymentService = {
+    /** Initialiser un paiement Mobile Money (PayGateGlobal). Retourne { payment_url, transaction_id }. */
+    async init(plan) {
+        const response = await apiClient.post('/payments/init', { plan });
+        return response.data;
+    },
+    /** Vérifier le statut d'un paiement (après retour du guichet). */
+    async check(transactionId) {
+        const response = await apiClient.get('/payments/check', { params: { transaction_id: transactionId } });
+        return response;
     },
 };
 

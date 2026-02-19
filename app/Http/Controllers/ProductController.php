@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -13,7 +14,14 @@ class ProductController extends Controller
      */
     public function index()
     {
-        $products = Product::where('user_id', Auth::id())->get();
+        $user = Auth::user();
+        $shopName = $user->shop_name;
+        
+        // Récupérer tous les produits des utilisateurs de la même boutique
+        $products = Product::whereHas('user', function($query) use ($shopName) {
+            $query->where('shop_name', $shopName);
+        })->get();
+        
         return response()->json($products);
     }
 
@@ -22,6 +30,12 @@ class ProductController extends Controller
      */
     public function store(Request $request)
     {
+        $user = Auth::user();
+        $shopName = $user->shop_name;
+        
+        // Récupérer les IDs des utilisateurs de la même boutique pour la validation du SKU
+        $shopUserIds = User::where('shop_name', $shopName)->pluck('id')->toArray();
+        
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
@@ -30,7 +44,18 @@ class ProductController extends Controller
             'price_max' => 'nullable|numeric|min:0',
             'stock' => 'required|integer|min:0',
             'category_id' => 'nullable|exists:categories,id',
-            'sku' => 'nullable|string|max:255|unique:products,sku',
+            'sku' => [
+                'nullable',
+                'string',
+                'max:255',
+                function ($attribute, $value, $fail) use ($shopUserIds) {
+                    if ($value && Product::whereIn('user_id', $shopUserIds)
+                        ->where('sku', $value)
+                        ->exists()) {
+                        $fail('Cette référence (SKU) est déjà utilisée dans votre boutique.');
+                    }
+                },
+            ],
             'is_perishable' => 'boolean',
             'expiry_date' => 'nullable|date|after_or_equal:today',
         ], [
@@ -46,7 +71,6 @@ class ProductController extends Controller
             'stock.required' => 'Le stock est requis.',
             'stock.integer' => 'Le stock doit être un nombre entier.',
             'stock.min' => 'Le stock doit être supérieur ou égal à 0.',
-            'sku.unique' => 'Cette référence (SKU) est déjà utilisée.',
             'expiry_date.date' => 'La date de péremption doit être une date valide.',
             'expiry_date.after_or_equal' => 'La date de péremption doit être aujourd\'hui ou dans le futur.',
         ]);
@@ -83,7 +107,12 @@ class ProductController extends Controller
      */
     public function show(string $id)
     {
-        $product = Product::where('user_id', Auth::id())
+        $user = Auth::user();
+        $shopName = $user->shop_name;
+        
+        $product = Product::whereHas('user', function($query) use ($shopName) {
+            $query->where('shop_name', $shopName);
+        })
             ->with('category')
             ->findOrFail($id);
         return response()->json($product);
@@ -94,7 +123,15 @@ class ProductController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        $product = Product::where('user_id', Auth::id())->findOrFail($id);
+        $user = Auth::user();
+        $shopName = $user->shop_name;
+        
+        $product = Product::whereHas('user', function($query) use ($shopName) {
+            $query->where('shop_name', $shopName);
+        })->findOrFail($id);
+
+        // Récupérer les IDs des utilisateurs de la même boutique pour la validation du SKU
+        $shopUserIds = User::where('shop_name', $shopName)->pluck('id')->toArray();
 
         $validated = $request->validate([
             'name' => 'sometimes|required|string|max:255',
@@ -104,7 +141,19 @@ class ProductController extends Controller
             'price_max' => 'nullable|numeric|min:0',
             'stock' => 'sometimes|required|integer|min:0',
             'category_id' => 'nullable|exists:categories,id',
-            'sku' => 'nullable|string|max:255|unique:products,sku,' . $id,
+            'sku' => [
+                'nullable',
+                'string',
+                'max:255',
+                function ($attribute, $value, $fail) use ($shopUserIds, $id) {
+                    if ($value && Product::whereIn('user_id', $shopUserIds)
+                        ->where('sku', $value)
+                        ->where('id', '!=', $id)
+                        ->exists()) {
+                        $fail('Cette référence (SKU) est déjà utilisée dans votre boutique.');
+                    }
+                },
+            ],
             'is_perishable' => 'boolean',
             'expiry_date' => 'nullable|date|after_or_equal:today',
         ], [
@@ -120,7 +169,6 @@ class ProductController extends Controller
             'stock.required' => 'Le stock est requis.',
             'stock.integer' => 'Le stock doit être un nombre entier.',
             'stock.min' => 'Le stock doit être supérieur ou égal à 0.',
-            'sku.unique' => 'Cette référence (SKU) est déjà utilisée.',
             'expiry_date.date' => 'La date de péremption doit être une date valide.',
             'expiry_date.after_or_equal' => 'La date de péremption doit être aujourd\'hui ou dans le futur.',
         ]);
@@ -161,7 +209,12 @@ class ProductController extends Controller
      */
     public function destroy(string $id)
     {
-        $product = Product::where('user_id', Auth::id())->findOrFail($id);
+        $user = Auth::user();
+        $shopName = $user->shop_name;
+        
+        $product = Product::whereHas('user', function($query) use ($shopName) {
+            $query->where('shop_name', $shopName);
+        })->findOrFail($id);
         $product->delete();
 
         return response()->json([

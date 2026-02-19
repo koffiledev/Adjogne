@@ -19,6 +19,9 @@ export function useRole() {
     /** Admin et manager peuvent gérer produits (créer, modifier, supprimer) */
     const canManageProducts = computed(() => isAdmin.value || isManager.value);
 
+    /** Seul le propriétaire de la boutique (admin) peut voir le stock */
+    const canSeeStock = computed(() => isAdmin.value);
+
     /** Admin et manager : catégories, mouvements, équipe, rapports */
     const canAccessCategories = computed(() => isAdmin.value || isManager.value);
     const canAccessMovements = computed(() => isAdmin.value || isManager.value);
@@ -40,6 +43,7 @@ export function useRole() {
         isFacturier,
         canEditBoutique,
         canManageProducts,
+        canSeeStock,
         canAccessCategories,
         canAccessMovements,
         canAccessTeam,

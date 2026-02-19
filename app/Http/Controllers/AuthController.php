@@ -54,6 +54,12 @@ class AuthController extends Controller
                 $invitationRole = 'facturier';
             }
 
+            // Même période d'essai que la boutique (utilisateur invitant)
+            $inviter = $invitation->user;
+            $trialEndsAt = $inviter && $inviter->trial_ends_at
+                ? $inviter->trial_ends_at
+                : now()->addDays(config('trial.days', 3));
+
             $user = User::create([
                 'name' => $validated['name'],
                 'phone' => $phone,
@@ -64,6 +70,7 @@ class AuthController extends Controller
                 'business_type' => 'other', // Valeur par défaut
                 'sector' => 'other', // Valeur par défaut
                 'company_size' => 'small', // Valeur par défaut
+                'trial_ends_at' => $trialEndsAt,
             ]);
 
             // Marquer l'invitation comme acceptée
@@ -80,6 +87,7 @@ class AuthController extends Controller
                     'shop_name' => $user->shop_name,
                     'role' => $user->role,
                     'subscription_plan' => $user->subscription_plan,
+                    'trial_ends_at' => $user->trial_ends_at,
                     'created_at' => $user->created_at,
                 ],
                 'token' => $token,
@@ -137,6 +145,7 @@ class AuthController extends Controller
                 'sector' => $validated['sector'] ?? 'other',
                 'company_size' => $validated['company_size'] ?? 'small',
                 'role' => 'admin', // Le propriétaire (inscription sans invitation) est admin
+                'trial_ends_at' => now()->addDays(config('trial.days', 3)),
             ]);
 
             // Créer un token Sanctum pour l'authentification
@@ -151,6 +160,7 @@ class AuthController extends Controller
                     'shop_name' => $user->shop_name,
                     'saas_usage' => $user->saas_usage,
                     'subscription_plan' => $user->subscription_plan,
+                    'trial_ends_at' => $user->trial_ends_at,
                     'business_type' => $user->business_type,
                     'sector' => $user->sector,
                     'company_size' => $user->company_size,
@@ -163,7 +173,7 @@ class AuthController extends Controller
             \Log::error('Erreur lors de l\'inscription:', [
                 'message' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
-                'data' => $request->all(),
+                'data' => $request->except(['password', 'password_confirmation']),
             ]);
             
             return response()->json([

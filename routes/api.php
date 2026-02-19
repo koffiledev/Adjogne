@@ -10,6 +10,7 @@ use App\Http\Controllers\ProductMovementController;
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\SaleController;
+use App\Http\Controllers\PaymentController;
 
 // Route de test publique
 Route::get('/test', function () {
@@ -20,9 +21,9 @@ Route::get('/test', function () {
     ]);
 });
 
-// Routes d'authentification publiques
-Route::post('/register', [AuthController::class, 'register']);
-Route::post('/login', [AuthController::class, 'login']);
+// Routes d'authentification publiques (limitation de débit anti-bruteforce / spam)
+Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
 
 // Routes protégées par authentification
 Route::middleware('auth:sanctum')->group(function () {
@@ -60,14 +61,22 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/product-movements/{id}', [ProductMovementController::class, 'update'])->middleware('role:admin,manager');
     Route::delete('/product-movements/{id}', [ProductMovementController::class, 'destroy'])->middleware('role:admin,manager');
 
-    // Ventes : tous les rôles
-    Route::apiResource('sales', SaleController::class);
+    // Ventes : tous les rôles (suppression désactivée : on ne peut jamais supprimer une vente)
+    Route::apiResource('sales', SaleController::class)->except(['destroy']);
 
     // Invitations : admin et manager uniquement
     Route::get('/invitations', [InvitationController::class, 'index'])->middleware('role:admin,manager');
     Route::post('/invitations', [InvitationController::class, 'store'])->middleware('role:admin,manager');
     Route::delete('/invitations/{id}', [InvitationController::class, 'destroy'])->middleware('role:admin,manager');
+
+    // Paiement Mobile Money (PayGateGlobal)
+    Route::post('/payments/init', [PaymentController::class, 'init']);
+    Route::get('/payments/check', [PaymentController::class, 'check']);
 });
 
 // Route publique pour vérifier une invitation
 Route::get('/invitations/verify/{token}', [InvitationController::class, 'verify']);
+
+// CinetPay webhook (notify_url) : doit accepter GET et POST, pas d'auth
+Route::get('/payments/notify', [PaymentController::class, 'notify']);
+Route::post('/payments/notify', [PaymentController::class, 'notify']);

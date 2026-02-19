@@ -19,7 +19,13 @@ class SaleController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Sale::where('user_id', Auth::id())
+        $user = Auth::user();
+        $shopName = $user->shop_name;
+        
+        // Récupérer toutes les ventes des utilisateurs de la même boutique
+        $query = Sale::whereHas('user', function($q) use ($shopName) {
+            $q->where('shop_name', $shopName);
+        })
             ->with(['client', 'items.product', 'user'])
             ->orderBy('created_at', 'desc');
 
@@ -54,6 +60,7 @@ class SaleController extends Controller
             'items.*.unit_price' => 'required|numeric|min:0',
             'notes' => 'nullable|string',
             'reference' => 'nullable|string|max:255',
+            'send_whatsapp' => 'nullable|boolean',
         ], [
             'client_id.required' => 'Le client est requis.',
             'client_id.exists' => 'Le client sélectionné n\'existe pas.',
@@ -69,8 +76,13 @@ class SaleController extends Controller
             'items.*.unit_price.min' => 'Le prix unitaire doit être supérieur ou égal à 0.',
         ]);
 
-        // Vérifier que le client appartient à l'utilisateur
-        $client = Client::where('user_id', Auth::id())
+        // Vérifier que le client appartient à la même boutique
+        $user = Auth::user();
+        $shopName = $user->shop_name;
+        
+        $client = Client::whereHas('user', function($q) use ($shopName) {
+            $q->where('shop_name', $shopName);
+        })
             ->findOrFail($validated['client_id']);
 
         // Calculer le total
@@ -94,9 +106,14 @@ class SaleController extends Controller
             ]);
 
             // Créer les items de la vente et les mouvements de produits
+            $user = Auth::user();
+            $shopName = $user->shop_name;
+            
             foreach ($validated['items'] as $itemData) {
-                // Vérifier que le produit appartient à l'utilisateur
-                $product = Product::where('user_id', Auth::id())
+                // Vérifier que le produit appartient à la même boutique
+                $product = Product::whereHas('user', function($q) use ($shopName) {
+                    $q->where('shop_name', $shopName);
+                })
                     ->findOrFail($itemData['product_id']);
 
                 // Vérifier le stock
@@ -138,9 +155,16 @@ class SaleController extends Controller
 
             $sale->load(['client', 'items.product', 'user']);
 
+            // Générer le lien WhatsApp si demandé (utiliser le client rechargé)
+            $whatsappLink = null;
+            if (!empty($validated['send_whatsapp']) && $sale->client && $sale->client->phone) {
+                $whatsappLink = $this->generateWhatsAppLink($sale, $sale->client);
+            }
+
             return response()->json([
                 'message' => 'Vente créée avec succès',
                 'sale' => $sale,
+                'whatsapp_link' => $whatsappLink,
             ], 201);
         } catch (\Exception $e) {
             DB::rollBack();
@@ -156,7 +180,12 @@ class SaleController extends Controller
      */
     public function show(string $id)
     {
-        $sale = Sale::where('user_id', Auth::id())
+        $user = Auth::user();
+        $shopName = $user->shop_name;
+        
+        $sale = Sale::whereHas('user', function($q) use ($shopName) {
+            $q->where('shop_name', $shopName);
+        })
             ->with(['client', 'items.product', 'user'])
             ->findOrFail($id);
 
@@ -164,62 +193,78 @@ class SaleController extends Controller
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Génère le lien WhatsApp avec le contenu de la facture.
      */
-    public function destroy(string $id)
+    private function generateWhatsAppLink($sale, $client)
     {
-        $sale = Sale::where('user_id', Auth::id())
-            ->with('items.product')
-            ->findOrFail($id);
-
-        DB::beginTransaction();
-        try {
-            // Restaurer les stocks et supprimer les mouvements
-            foreach ($sale->items as $item) {
-                // Charger le produit si ce n'est pas déjà fait
-                if (!$item->relationLoaded('product')) {
-                    $item->load('product');
-                }
-
-                $product = $item->product;
-                if ($product) {
-                    // Vérifier que le produit appartient toujours à l'utilisateur
-                    if ($product->user_id === Auth::id()) {
-                        // Restaurer le stock
-                        $product->stock += $item->quantity;
-                        $product->save();
-                    }
-
-                    // Supprimer le mouvement de produit associé
-                    // Utiliser whereIn pour être sûr de supprimer tous les mouvements liés
-                    ProductMovement::where('user_id', Auth::id())
-                        ->where('reference', $sale->reference)
-                        ->where('product_id', $item->product_id)
-                        ->where('mouvement_type', 'vente_client')
-                        ->delete();
-                }
-            }
-
-            // Supprimer la vente (les items seront supprimés en cascade grâce à la contrainte)
-            $sale->delete();
-
-            DB::commit();
-
-            return response()->json([
-                'message' => 'Vente supprimée avec succès',
-            ]);
-        } catch (\Exception $e) {
-            DB::rollBack();
-            \Log::error('Erreur lors de la suppression de la vente', [
-                'sale_id' => $id,
-                'user_id' => Auth::id(),
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString(),
-            ]);
-            return response()->json([
-                'message' => 'Erreur lors de la suppression de la vente',
-                'error' => $e->getMessage(),
-            ], 500);
-        }
+        $phoneNumber = $client->phone;
+        // Formater le numéro pour WhatsApp (enlever le + si présent)
+        $phoneFormatted = ltrim($phoneNumber, '+');
+        
+        // Générer le texte de la facture
+        $invoiceText = $this->generateInvoiceText($sale);
+        
+        // Encoder le message pour l'URL
+        $message = urlencode($invoiceText);
+        
+        return "https://wa.me/{$phoneFormatted}?text={$message}";
     }
+
+    /**
+     * Génère le texte de la facture en format texte simple pour WhatsApp.
+     */
+    private function generateInvoiceText($sale)
+    {
+        $client = $sale->client;
+        $user = $sale->user;
+        $reference = $sale->reference ?? 'Vente';
+        $date = \Carbon\Carbon::parse($sale->created_at)->locale('fr')->isoFormat('D MMMM YYYY à HH:mm');
+        
+        $text = "📄 *FACTURE*\n\n";
+        
+        // Informations de la boutique
+        if ($user->shop_name) {
+            $text .= "🏪 *{$user->shop_name}*\n\n";
+        }
+        
+        // Informations client
+        $text .= "👤 *Client:* {$client->name}\n";
+        if ($client->client_number) {
+            $text .= "🔢 *N° Client:* {$client->client_number}\n";
+        }
+        $text .= "\n";
+        
+        // Informations de la vente
+        $text .= "📋 *Référence:* {$reference}\n";
+        $text .= "📅 *Date:* {$date}\n\n";
+        
+        // Articles
+        $text .= "━━━━━━━━━━━━━━━━━━━━\n";
+        $text .= "*ARTICLES*\n";
+        $text .= "━━━━━━━━━━━━━━━━━━━━\n\n";
+        
+        $total = 0;
+        foreach ($sale->items as $item) {
+            $productName = $item->product->name ?? 'N/A';
+            $quantity = $item->quantity;
+            $unitPrice = number_format($item->unit_price, 0, ',', ' ') . ' F CFA';
+            $subtotal = number_format($item->subtotal ?? ($quantity * $item->unit_price), 0, ',', ' ') . ' F CFA';
+            
+            $text .= "• {$productName}\n";
+            $text .= "  Qté: {$quantity} × {$unitPrice} = {$subtotal}\n\n";
+            
+            $total += $item->subtotal ?? ($quantity * $item->unit_price);
+        }
+        
+        $text .= "━━━━━━━━━━━━━━━━━━━━\n";
+        $totalFormatted = number_format($total, 0, ',', ' ') . ' F CFA';
+        $text .= "*TOTAL: {$totalFormatted}*\n";
+        $text .= "━━━━━━━━━━━━━━━━━━━━\n\n";
+        
+        $text .= "Merci pour votre achat ! 🙏";
+        
+        return $text;
+    }
+
+    // Méthode destroy supprimée : les ventes ne peuvent jamais être supprimées.
 }

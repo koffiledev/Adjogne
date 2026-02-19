@@ -146,8 +146,8 @@
                             </p>
                         </div>
 
-                        <!-- Stock -->
-                            <div>
+                        <!-- Stock (visible uniquement par le propriétaire de la boutique) -->
+                            <div v-if="canSeeStock">
                                 <label for="stock" class="block text-sm font-bold text-black mb-2">
                                     Stock disponible <span class="text-red-500">*</span>
                                 </label>
@@ -432,11 +432,13 @@ import { computed, onMounted, reactive, ref } from 'vue';
 import AppLayout from '../components/AppLayout.vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAuth } from '../composables/useAuth';
+import { useRole } from '../composables/useRole';
 import { categoryService, productService } from '../services/api';
 
 const router = useRouter();
 const route = useRoute();
 const { user } = useAuth();
+const { canSeeStock } = useRole();
 const loading = ref(false);
 const loadingProduct = ref(false);
 const loadingCategory = ref(false);

@@ -85,9 +85,18 @@
     background-color: var(--color-scrollbar-thumb-hover);
 }
 
+html {
+    overflow-x: hidden;
+    width: 100%;
+    max-width: 100%;
+}
+
 body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+    overflow-x: hidden;
+    width: 100%;
+    max-width: 100%;
 }
 
 .dark body {

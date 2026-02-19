@@ -1,13 +1,35 @@
 <?php
 /**
  * Fichier de diagnostic pour page blanche
- * 
+ *
  * Instructions:
  * 1. Téléchargez ce fichier dans votre dossier public_html (ou public)
  * 2. Accédez-y via votre navigateur: https://votre-domaine.com/diagnostic.php
  * 3. Copiez les résultats et partagez-les pour le dépannage
  * 4. SUPPRIMEZ ce fichier après utilisation pour des raisons de sécurité
+ *
+ * Sécurité : en production (APP_ENV=production) ou hors localhost, ce script
+ * renvoie 404 pour éviter la divulgation d'informations.
  */
+
+// Ne pas exposer le diagnostic en production ou depuis l'extérieur du serveur
+$envPath = dirname(__DIR__) . '/.env';
+$isLocalhost = in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true);
+$isProduction = false;
+if (file_exists($envPath)) {
+    $lines = @file($envPath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [];
+    foreach ($lines as $line) {
+        if (strpos(trim($line), 'APP_ENV=') === 0) {
+            $isProduction = (trim(explode('=', $line, 2)[1] ?? '') === 'production');
+            break;
+        }
+    }
+}
+if ($isProduction || !$isLocalhost) {
+    http_response_code(404);
+    header('Content-Type: text/plain; charset=utf-8');
+    exit('Not Found');
+}
 
 error_reporting(E_ALL);
 ini_set('display_errors', 1);

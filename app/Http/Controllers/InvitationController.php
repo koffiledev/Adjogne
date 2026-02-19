@@ -142,6 +142,7 @@ class InvitationController extends Controller
                 'email' => $invitation->email,
                 'phone' => $invitation->phone,
                 'shop_name' => $invitation->shop_name,
+                'role' => $invitation->role ?? 'facturier',
             ],
         ]);
     }

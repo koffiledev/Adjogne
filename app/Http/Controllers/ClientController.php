@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Client;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -13,7 +14,13 @@ class ClientController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Client::where('user_id', Auth::id());
+        $user = Auth::user();
+        $shopName = $user->shop_name;
+        
+        // Récupérer tous les clients des utilisateurs de la même boutique
+        $query = Client::whereHas('user', function($q) use ($shopName) {
+            $q->where('shop_name', $shopName);
+        });
 
         // Recherche par nom ou numéro
         if ($request->has('search') && $request->search) {
@@ -33,10 +40,27 @@ class ClientController extends Controller
      */
     public function store(Request $request)
     {
+        $user = Auth::user();
+        $shopName = $user->shop_name;
+        
+        // Récupérer les IDs des utilisateurs de la même boutique pour la validation du client_number
+        $shopUserIds = User::where('shop_name', $shopName)->pluck('id')->toArray();
+        
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'phone' => 'nullable|string|max:255',
-            'client_number' => 'nullable|string|max:255|unique:clients,client_number',
+            'client_number' => [
+                'nullable',
+                'string',
+                'max:255',
+                function ($attribute, $value, $fail) use ($shopUserIds) {
+                    if ($value && Client::whereIn('user_id', $shopUserIds)
+                        ->where('client_number', $value)
+                        ->exists()) {
+                        $fail('Ce numéro de client est déjà utilisé dans votre boutique.');
+                    }
+                },
+            ],
         ]);
 
         $client = Client::create([
@@ -55,7 +79,12 @@ class ClientController extends Controller
      */
     public function show(string $id)
     {
-        $client = Client::where('user_id', Auth::id())->findOrFail($id);
+        $user = Auth::user();
+        $shopName = $user->shop_name;
+        
+        $client = Client::whereHas('user', function($q) use ($shopName) {
+            $q->where('shop_name', $shopName);
+        })->findOrFail($id);
         return response()->json($client);
     }
 
@@ -64,12 +93,32 @@ class ClientController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        $client = Client::where('user_id', Auth::id())->findOrFail($id);
+        $user = Auth::user();
+        $shopName = $user->shop_name;
+        
+        $client = Client::whereHas('user', function($q) use ($shopName) {
+            $q->where('shop_name', $shopName);
+        })->findOrFail($id);
 
+        // Récupérer les IDs des utilisateurs de la même boutique pour la validation du client_number
+        $shopUserIds = User::where('shop_name', $shopName)->pluck('id')->toArray();
+        
         $validated = $request->validate([
             'name' => 'sometimes|required|string|max:255',
             'phone' => 'nullable|string|max:255',
-            'client_number' => 'nullable|string|max:255|unique:clients,client_number,' . $id,
+            'client_number' => [
+                'nullable',
+                'string',
+                'max:255',
+                function ($attribute, $value, $fail) use ($shopUserIds, $id) {
+                    if ($value && Client::whereIn('user_id', $shopUserIds)
+                        ->where('client_number', $value)
+                        ->where('id', '!=', $id)
+                        ->exists()) {
+                        $fail('Ce numéro de client est déjà utilisé dans votre boutique.');
+                    }
+                },
+            ],
         ]);
 
         $client->update($validated);
@@ -85,7 +134,12 @@ class ClientController extends Controller
      */
     public function destroy(string $id)
     {
-        $client = Client::where('user_id', Auth::id())->findOrFail($id);
+        $user = Auth::user();
+        $shopName = $user->shop_name;
+        
+        $client = Client::whereHas('user', function($q) use ($shopName) {
+            $q->where('shop_name', $shopName);
+        })->findOrFail($id);
         $client->delete();
 
         return response()->json([

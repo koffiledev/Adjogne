@@ -1,303 +1,215 @@
 <template>
     <AppLayout>
-                <div class="mb-8 flex justify-between items-center">
-                    <div>
-                        <h1 class="text-4xl font-bold text-black dark:text-white mb-2">Inventaire</h1>
-                        <p class="text-gray-700 dark:text-gray-300">Gérez tous les mouvements d'inventaire</p>
-                    </div>
-                    <button
-                        @click="showForm = !showForm"
-                        class="px-6 py-3 bg-yellow-400 dark:bg-yellow-500 text-black font-bold rounded-xl border-2 border-black dark:border-yellow-300 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] dark:shadow-[4px_4px_0px_0px_rgba(255,255,255,0.1)] hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all duration-200 flex items-center gap-2"
-                    >
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-                        </svg>
-                        Nouvel inventaire
-                    </button>
-                </div>
+        <div class="mb-4">
+            <h1 class="text-2xl font-bold text-black dark:text-white mb-1">Inventaire</h1>
+            <p class="text-sm text-gray-700 dark:text-gray-300">Consultez et ajustez le stock de tous vos produits</p>
+        </div>
 
-                <!-- Formulaire de création -->
-                <div v-if="showForm" class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 border-2 border-black dark:border-gray-600 mb-6 transition-colors duration-200">
-                    <h2 class="text-2xl font-bold text-black dark:text-white mb-6">Enregistrer un inventaire</h2>
-                    <form @submit.prevent="handleSubmit" class="space-y-4">
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-sm font-bold text-black dark:text-white mb-2">Produit *</label>
-                                <select
-                                    v-model="form.product_id"
-                                    required
-                                    class="w-full px-4 py-3 border-2 border-black dark:border-gray-600 rounded-xl focus:ring-4 focus:ring-yellow-400 focus:border-yellow-400 bg-white dark:bg-gray-700 text-black dark:text-white"
-                                >
-                                    <option value="">Sélectionner un produit</option>
-                                    <option v-for="product in products" :key="product.id" :value="product.id">
-                                        {{ product.name }} (Stock: {{ product.stock }})
-                                    </option>
-                                </select>
-                            </div>
-
-                            <div>
-                                <label class="block text-sm font-bold text-black dark:text-white mb-2">Type d'inventaire *</label>
-                                <select
-                                    v-model="form.mouvement_type"
-                                    required
-                                    class="w-full px-4 py-3 border-2 border-black dark:border-gray-600 rounded-xl focus:ring-4 focus:ring-yellow-400 focus:border-yellow-400 bg-white dark:bg-gray-700 text-black dark:text-white"
-                                >
-                                    <option value="">Sélectionner un type</option>
-                                    <option value="inventaire_positif">Inventaire positif</option>
-                                    <option value="inventaire_negatif">Inventaire négatif</option>
-                                    <option value="inventaire">Inventaire (ajustement)</option>
-                                </select>
-                            </div>
-
-                            <div>
-                                <label class="block text-sm font-bold text-black dark:text-white mb-2">Quantité *</label>
-                                <input
-                                    v-model.number="form.quantity"
-                                    type="number"
-                                    min="1"
-                                    required
-                                    class="w-full px-4 py-3 border-2 border-black dark:border-gray-600 rounded-xl focus:ring-4 focus:ring-yellow-400 focus:border-yellow-400 bg-white dark:bg-gray-700 text-black dark:text-white"
-                                />
-                            </div>
-
-                            <div>
-                                <label class="block text-sm font-bold text-black dark:text-white mb-2">Référence</label>
-                                <input
-                                    v-model="form.reference"
-                                    type="text"
-                                    placeholder="Ex: INV-2024-001"
-                                    class="w-full px-4 py-3 border-2 border-black dark:border-gray-600 rounded-xl focus:ring-4 focus:ring-yellow-400 focus:border-yellow-400 bg-white dark:bg-gray-700 text-black dark:text-white"
-                                />
-                            </div>
-
-                            <div class="md:col-span-2">
-                                <label class="block text-sm font-bold text-black dark:text-white mb-2">Notes</label>
-                                <textarea
-                                    v-model="form.notes"
-                                    rows="3"
-                                    placeholder="Notes supplémentaires..."
-                                    class="w-full px-4 py-3 border-2 border-black dark:border-gray-600 rounded-xl focus:ring-4 focus:ring-yellow-400 focus:border-yellow-400 bg-white dark:bg-gray-700 text-black dark:text-white"
-                                ></textarea>
-                            </div>
-                        </div>
-
-                        <div class="flex gap-4">
-                            <button
-                                type="submit"
-                                :disabled="submitting"
-                                class="px-6 py-3 bg-yellow-400 dark:bg-yellow-500 text-black font-bold rounded-xl border-2 border-black dark:border-yellow-300 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] dark:shadow-[4px_4px_0px_0px_rgba(255,255,255,0.1)] hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
-                            >
-                                {{ submitting ? 'Enregistrement...' : 'Enregistrer l\'inventaire' }}
-                            </button>
-                            <button
-                                type="button"
-                                @click="resetForm"
-                                class="px-6 py-3 bg-white dark:bg-gray-700 text-black dark:text-white font-bold rounded-xl border-2 border-black dark:border-gray-600 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] dark:shadow-[4px_4px_0px_0px_rgba(255,255,255,0.1)] hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all duration-200"
-                            >
-                                Réinitialiser
-                            </button>
-                        </div>
-                    </form>
-                </div>
-
-                <!-- Liste des inventaires -->
-                <div v-if="loading" class="flex justify-center items-center py-12">
-                    <div class="text-gray-700 dark:text-gray-300">Chargement...</div>
-                </div>
-
-                <div v-else-if="movements.length > 0" class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border-2 border-black dark:border-gray-600 overflow-hidden transition-colors duration-200">
-                    <div class="overflow-x-auto">
-                        <table class="min-w-full divide-y divide-gray-300 dark:divide-gray-600">
-                            <thead class="bg-black dark:bg-gray-700">
-                                <tr>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-yellow-400 uppercase tracking-wider">Date</th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-yellow-400 uppercase tracking-wider">Produit</th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-yellow-400 uppercase tracking-wider">Type</th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-yellow-400 uppercase tracking-wider">Quantité</th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-yellow-400 uppercase tracking-wider">Stock avant</th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-yellow-400 uppercase tracking-wider">Stock après</th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-yellow-400 uppercase tracking-wider">Référence</th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-yellow-400 uppercase tracking-wider">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-300 dark:divide-gray-600">
-                                <tr v-for="movement in movements" :key="movement.id" class="hover:bg-yellow-50 dark:hover:bg-gray-700 transition-colors">
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300">{{ formatDate(movement.created_at) }}</td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-black dark:text-white">{{ movement.product?.name }}</td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm">
-                                        <span
-                                            :class="{
-                                                'bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 border-green-600 dark:border-green-500': movement.type === 'entree' || movement.type === 'ajustement',
-                                                'bg-red-100 dark:bg-red-900/40 text-red-800 dark:text-red-300 border-red-600 dark:border-red-500': movement.type === 'sortie'
-                                            }"
-                                            class="px-3 py-1 rounded-full border-2 text-xs font-bold"
-                                        >
-                                            {{ getMouvementTypeLabel(movement.mouvement_type) }}
-                                        </span>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-bold"
-                                        :class="{
-                                            'text-green-600 dark:text-green-400': movement.type === 'entree' || movement.type === 'ajustement',
-                                            'text-red-600 dark:text-red-400': movement.type === 'sortie'
-                                        }"
-                                    >
-                                        {{ movement.type === 'sortie' ? '-' : '+' }}{{ movement.quantity }}
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300">{{ movement.stock_before }}</td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-black dark:text-white">{{ movement.stock_after }}</td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300">{{ movement.reference || '-' }}</td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm">
-                                        <button
-                                            @click="confirmDelete(movement)"
-                                            class="px-3 py-1 bg-red-100 dark:bg-red-900/40 text-red-600 dark:text-red-400 font-bold rounded-lg border-2 border-red-600 dark:border-red-500 hover:bg-red-200 dark:hover:bg-red-800/40 transition-colors"
-                                        >
-                                            Supprimer
-                                        </button>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <div v-else class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-12 border-2 border-black dark:border-gray-600 text-center transition-colors duration-200">
-                    <svg class="w-16 h-16 mx-auto text-gray-400 dark:text-gray-500 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+        <!-- Barre de recherche -->
+        <div class="mb-4">
+            <div class="relative">
+                <input
+                    v-model="searchQuery"
+                    type="text"
+                    placeholder="Rechercher un produit..."
+                    class="w-full px-3 py-2 text-sm border-2 border-black dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-yellow-400 focus:border-yellow-400 bg-white dark:bg-gray-800 text-black dark:text-white placeholder-gray-500 dark:placeholder-gray-400 transition-colors pl-10"
+                />
+                <div class="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
+                    <svg class="w-4 h-4 text-gray-500 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                     </svg>
-                    <h3 class="text-xl font-bold text-black dark:text-white mb-2">Aucun inventaire</h3>
-                    <p class="text-gray-600 dark:text-gray-300">Aucun mouvement d'inventaire n'a été enregistré pour le moment.</p>
                 </div>
-            </AppLayout>
+            </div>
+        </div>
+
+        <!-- Message de chargement -->
+        <div v-if="loading" class="flex justify-center items-center py-12">
+            <div class="text-gray-700 dark:text-gray-300">Chargement...</div>
+        </div>
+
+        <!-- Liste des produits -->
+        <div v-else-if="filteredProducts.length > 0" class="space-y-2">
+            <div
+                v-for="product in filteredProducts"
+                :key="product.id"
+                class="bg-white dark:bg-gray-800 rounded-lg border-2 border-black dark:border-gray-600 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] dark:shadow-[3px_3px_0px_0px_rgba(255,255,255,0.1)] p-3 transition-colors duration-200 hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]"
+            >
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                    <!-- Informations du produit -->
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-3">
+                            <!-- Image du produit -->
+                            <div v-if="product.image" class="w-10 h-10 flex-shrink-0">
+                                <img
+                                    :src="`/storage/${product.image}`"
+                                    :alt="product.name"
+                                    class="w-full h-full object-cover rounded border border-black dark:border-gray-600"
+                                />
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <h3 class="text-base font-bold text-black dark:text-white mb-0.5 truncate">{{ product.name }}</h3>
+                                <p v-if="product.sku" class="text-xs text-gray-600 dark:text-gray-400 font-mono mb-1">{{ product.sku }}</p>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs font-semibold text-gray-600 dark:text-gray-400">Stock:</span>
+                                    <span class="text-lg font-black text-green-600 dark:text-green-400">{{ product.stock }}</span>
+                                    <span class="text-xs text-gray-600 dark:text-gray-400">unité(s)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Formulaire de modification -->
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center gap-2 flex-shrink-0">
+                        <div class="flex items-center gap-2">
+                            <label class="text-xs font-bold text-black dark:text-white whitespace-nowrap">Nouveau:</label>
+                            <input
+                                v-model.number="editingStocks[product.id]"
+                                type="number"
+                                min="0"
+                                :disabled="updatingProducts.includes(product.id)"
+                                class="w-20 px-2 py-1.5 border-2 border-black dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-yellow-400 focus:border-yellow-400 bg-white dark:bg-gray-700 text-black dark:text-white text-center font-bold text-sm"
+                                @keyup.enter="updateStock(product)"
+                            />
+                        </div>
+                        <button
+                            @click="updateStock(product)"
+                            :disabled="updatingProducts.includes(product.id) || editingStocks[product.id] === product.stock || editingStocks[product.id] === undefined || editingStocks[product.id] < 0"
+                            class="px-4 py-1.5 bg-yellow-400 dark:bg-yellow-500 text-black font-bold rounded-lg border-2 border-black dark:border-yellow-300 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.1)] hover:shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[-1px] hover:translate-y-[-1px] transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] disabled:hover:translate-x-0 disabled:hover:translate-y-0 text-sm"
+                        >
+                            <span v-if="updatingProducts.includes(product.id)">...</span>
+                            <span v-else>Mettre à jour</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Message si aucun produit -->
+        <div v-else class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-12 border-2 border-black dark:border-gray-600 text-center transition-colors duration-200">
+            <svg class="w-16 h-16 mx-auto text-gray-400 dark:text-gray-500 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+            </svg>
+            <h3 class="text-xl font-bold text-black dark:text-white mb-2">Aucun produit trouvé</h3>
+            <p class="text-gray-600 dark:text-gray-300">
+                {{ searchQuery ? 'Aucun produit ne correspond à votre recherche.' : 'Aucun produit n\'a été créé pour le moment.' }}
+            </p>
+        </div>
+    </AppLayout>
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue';
-import AppLayout from '../components/AppLayout.vue';
+import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
+import AppLayout from '../components/AppLayout.vue';
 import { useAuth } from '../composables/useAuth';
+import { useRole } from '../composables/useRole';
 import { productService, productMovementService } from '../services/api';
-const router = useRouter();
-const loading = ref(false);
-const submitting = ref(false);
-const showForm = ref(false);
-const products = ref([]);
-const movements = ref([]);
 
-const form = ref({
-    product_id: '',
-    mouvement_type: '',
-    quantity: 1,
-    notes: '',
-    reference: '',
+const router = useRouter();
+const { user } = useAuth();
+const { canSeeStock } = useRole();
+
+const loading = ref(false);
+const products = ref([]);
+const searchQuery = ref('');
+const editingStocks = ref({});
+const updatingProducts = ref([]);
+
+// Liste des produits filtrés
+const filteredProducts = computed(() => {
+    const search = searchQuery.value?.trim().toLowerCase() || '';
+    const list = Array.isArray(products.value) ? products.value : [];
+    if (!search) return list;
+    return list.filter(p =>
+        (p.name && p.name.toLowerCase().includes(search)) ||
+        (p.sku && p.sku.toLowerCase().includes(search))
+    );
 });
 
-const mouvementTypes = {
-    inventaire_positif: 'Inventaire positif',
-    inventaire_negatif: 'Inventaire négatif',
-    inventaire: 'Inventaire (ajustement)',
-};
-
-const getMouvementTypeLabel = (mouvementType) => {
-    return mouvementTypes[mouvementType] || mouvementType;
-};
-
+// Charger les produits
 const loadProducts = async () => {
-    try {
-        const response = await productService.getAll();
-        products.value = response;
-    } catch (error) {
-        console.error('Erreur lors du chargement des produits:', error);
-    }
-};
-
-const loadMovements = async () => {
     loading.value = true;
     try {
-        // Charger tous les mouvements et filtrer côté client pour les types d'inventaire
-        const allMovements = await productMovementService.getAll({});
-        movements.value = allMovements.filter(m =>
-            m.mouvement_type === 'inventaire_positif' ||
-            m.mouvement_type === 'inventaire_negatif' ||
-            m.mouvement_type === 'inventaire'
-        );
+        const response = await productService.getAll();
+        products.value = Array.isArray(response) ? response : (response?.data ?? []);
+        // Initialiser les valeurs d'édition avec le stock actuel
+        products.value.forEach(product => {
+            editingStocks.value[product.id] = product.stock;
+        });
     } catch (error) {
-        console.error('Erreur lors du chargement des inventaires:', error);
-        alert('Erreur lors du chargement des inventaires');
+        console.error('Erreur lors du chargement des produits:', error);
+        alert('Erreur lors du chargement des produits');
     } finally {
         loading.value = false;
     }
 };
 
-const handleSubmit = async () => {
-    submitting.value = true;
+// Mettre à jour le stock d'un produit
+const updateStock = async (product) => {
+    const newStock = editingStocks.value[product.id];
+    
+    // Validation
+    if (newStock === undefined || newStock < 0) {
+        alert('Le stock doit être un nombre positif ou zéro');
+        return;
+    }
+
+    if (newStock === product.stock) {
+        return; // Pas de changement
+    }
+
+    const stockDifference = newStock - product.stock;
+    
+    if (!confirm(`Modifier le stock de "${product.name}" de ${product.stock} à ${newStock} ?`)) {
+        // Réinitialiser la valeur si l'utilisateur annule
+        editingStocks.value[product.id] = product.stock;
+        return;
+    }
+
+    updatingProducts.value.push(product.id);
+
     try {
-        // Déterminer le type selon le mouvement_type
+        // Déterminer le type de mouvement selon la différence
         let type = 'ajustement';
-        if (form.value.mouvement_type === 'inventaire_positif') {
+        let mouvementType = 'inventaire';
+        
+        if (stockDifference > 0) {
             type = 'entree';
-        } else if (form.value.mouvement_type === 'inventaire_negatif') {
+            mouvementType = 'inventaire_positif';
+        } else if (stockDifference < 0) {
             type = 'sortie';
+            mouvementType = 'inventaire_negatif';
         }
 
+        // Créer le mouvement d'inventaire
         await productMovementService.create({
-            ...form.value,
-            type: type
+            product_id: product.id,
+            type: type,
+            mouvement_type: mouvementType,
+            quantity: Math.abs(stockDifference),
+            notes: `Ajustement d'inventaire: ${product.stock} → ${newStock}`,
+            reference: `INV-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${Math.random().toString(36).substring(2, 8).toUpperCase()}`
         });
-        await loadMovements();
+
+        // Recharger les produits pour avoir les valeurs à jour
         await loadProducts();
-        resetForm();
-        showForm.value = false;
-        alert('Inventaire enregistré avec succès !');
+        
+        alert(`Stock de "${product.name}" mis à jour avec succès !`);
     } catch (error) {
-        console.error('Erreur lors de l\'enregistrement de l\'inventaire:', error);
-        alert(error.response?.data?.message || 'Erreur lors de l\'enregistrement de l\'inventaire');
+        console.error('Erreur lors de la mise à jour du stock:', error);
+        // Réinitialiser la valeur en cas d'erreur
+        editingStocks.value[product.id] = product.stock;
+        alert(error.response?.data?.message || 'Erreur lors de la mise à jour du stock');
     } finally {
-        submitting.value = false;
+        updatingProducts.value = updatingProducts.value.filter(id => id !== product.id);
     }
 };
-
-const resetForm = () => {
-    form.value = {
-        product_id: '',
-        mouvement_type: '',
-        quantity: 1,
-        notes: '',
-        reference: '',
-    };
-};
-
-const confirmDelete = async (movement) => {
-    if (confirm(`Êtes-vous sûr de vouloir supprimer cet inventaire ? Le stock sera restauré.`)) {
-        try {
-            await productMovementService.delete(movement.id);
-            await loadMovements();
-            await loadProducts();
-            alert('Inventaire supprimé avec succès !');
-        } catch (error) {
-            console.error('Erreur lors de la suppression:', error);
-            alert(error.response?.data?.message || 'Erreur lors de la suppression');
-        }
-    }
-};
-
-const formatDate = (dateString) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('fr-FR', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-    });
-};
-
-const { user } = useAuth();
 
 onMounted(async () => {
     if (!user.value) {
         router.push('/login');
+        return;
     }
     await loadProducts();
-    await loadMovements();
 });
 </script>

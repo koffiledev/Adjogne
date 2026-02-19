@@ -1,21 +1,5 @@
 <template>
     <div class="max-w-2xl mx-auto min-h-screen flex items-center justify-center p-4 py-8">
-        <!-- Message d'invitation -->
-        <div v-if="isInvited && invitation" class="mb-6 bg-yellow-50 dark:bg-yellow-900/30 border-2 border-yellow-400 dark:border-yellow-500 rounded-xl p-4 transition-colors duration-200">
-                <div class="flex items-center gap-3">
-                    <svg class="w-6 h-6 text-yellow-600 dark:text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    <div>
-                        <p class="font-bold text-black dark:text-white">Vous avez été invité à rejoindre l'équipe !</p>
-                        <p class="text-sm text-gray-700 dark:text-gray-300">
-                            Vous serez lié à la boutique : <span class="font-semibold">{{ invitation.shop_name }}</span>
-                            <span v-if="invitation.type === 'phone'" class="ml-2 text-xs text-gray-500">(Invitation par WhatsApp)</span>
-                        </p>
-                    </div>
-                </div>
-        </div>
-
         <!-- Phase 1: Slides de questions (seulement si pas d'invitation) -->
         <div v-if="showQuestions && !isInvited" class="w-full">
             <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-8 md:p-12 border-2 border-black dark:border-gray-600 relative overflow-hidden transition-colors duration-200">
@@ -662,7 +646,16 @@ onMounted(async () => {
     // Vérifier si un token d'invitation est présent dans l'URL
     const token = route.query.token;
     if (token) {
-        await loadInvitation(token);
+        // Si on vient de la page d'invitation (via le bouton), charger directement l'invitation
+        // Sinon, rediriger vers la page d'invitation dédiée
+        if (route.query.from === 'invitation') {
+            // Charger l'invitation directement
+            await loadInvitation(token);
+        } else {
+            // Rediriger vers la page d'invitation dédiée
+            router.push({ name: 'invitation', params: { token } });
+            return;
+        }
     }
 });
 </script>
@@ -682,6 +675,7 @@ onMounted(async () => {
     opacity: 0;
     transform: translateX(-30px);
 }
+
 
 /* Styles personnalisés pour le select */
 .custom-select {

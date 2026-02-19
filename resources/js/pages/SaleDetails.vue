@@ -20,6 +20,16 @@
                 </div>
                 <div class="flex gap-3">
                     <button
+                        type="button"
+                        @click="printPage"
+                        class="px-4 py-2 bg-yellow-400 hover:bg-yellow-500 text-black font-bold rounded-lg border-2 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:shadow-[5px_5px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all duration-200 inline-flex items-center gap-2"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                        </svg>
+                        Imprimer
+                    </button>
+                    <button
                         @click="goBack"
                         class="px-4 py-2 bg-white hover:bg-gray-50 text-black font-bold rounded-lg border-2 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:shadow-[5px_5px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all duration-200"
                     >
@@ -64,7 +74,7 @@
                         <div>
                             <label class="text-sm font-bold text-gray-600 uppercase tracking-wide">Total de la vente</label>
                             <p class="text-4xl font-black text-yellow-500 mt-1">
-                                {{ formatPrice(calculateTotal()) }} FCFA
+                                {{ formatPrice(calculateTotal() || 0) }}
                             </p>
                         </div>
                         <div>
@@ -110,13 +120,13 @@
                                     {{ item.product ? item.product.name : 'Produit supprimé' }}
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
-                                    {{ formatPrice(item.unit_price) }} FCFA
+                                    {{ formatPrice(item.unit_price) }}
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
                                     {{ item.quantity }}
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-black">
-                                    {{ formatPrice(item.subtotal || (item.unit_price * item.quantity)) }} FCFA
+                                    {{ formatPrice((item.subtotal ?? (Number(item.quantity) || 0) * (Number(item.unit_price) || 0))) }}
                                 </td>
                             </tr>
                         </tbody>
@@ -126,7 +136,7 @@
                                     TOTAL
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-sm font-black text-yellow-500">
-                                    {{ formatPrice(calculateTotal()) }} FCFA
+                                    {{ formatPrice(calculateTotal() || 0) }}
                                 </td>
                             </tr>
                         </tfoot>
@@ -159,7 +169,7 @@
                 @click="goBack"
                 class="mt-4 px-6 py-3 bg-yellow-400 hover:bg-yellow-500 text-black font-bold rounded-lg border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all duration-200"
             >
-                Retour au tableau de bord
+                Retour à la liste des ventes
             </button>
         </div>
     </AppLayout>
@@ -169,10 +179,12 @@
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import AppLayout from '../components/AppLayout.vue';
+import { usePrintSale } from '../composables/usePrintSale';
 import { saleService } from '../services/api';
 
 const route = useRoute();
 const router = useRouter();
+const { printSale: printSaleFacture } = usePrintSale();
 
 const loading = ref(false);
 const sale = ref(null);
@@ -192,22 +204,26 @@ const loadSale = async () => {
 };
 
 const calculateTotal = () => {
-    if (!sale.value || !sale.value.items || sale.value.items.length === 0) return 0;
+    if (!sale.value?.items?.length) return 0;
     return sale.value.items.reduce((total, item) => {
-        return total + (item.subtotal || (item.unit_price * item.quantity));
+        const subtotal = item.subtotal ?? (Number(item.quantity) || 0) * (Number(item.unit_price) || 0);
+        return total + (Number(subtotal) || 0);
     }, 0);
 };
 
 const calculateTotalQuantity = () => {
-    if (!sale.value || !sale.value.items || sale.value.items.length === 0) return 0;
-    return sale.value.items.reduce((total, item) => {
-        return total + item.quantity;
-    }, 0);
+    if (!sale.value?.items?.length) return 0;
+    return sale.value.items.reduce((total, item) => total + (Number(item.quantity) || 0), 0);
 };
 
 const formatPrice = (price) => {
-    if (!price) return '0';
-    return new Intl.NumberFormat('fr-FR').format(price);
+    const value = Number(price);
+    if (value !== value || value == null) return '0 F CFA';
+    return new Intl.NumberFormat('fr-FR', {
+        style: 'currency',
+        currency: 'XOF',
+        minimumFractionDigits: 0,
+    }).format(value);
 };
 
 const formatDate = (dateString) => {
@@ -223,7 +239,15 @@ const formatDate = (dateString) => {
 };
 
 const goBack = () => {
-    router.push('/dashboard');
+    router.push('/sales');
+};
+
+const printPage = () => {
+    if (!sale.value?.items?.length) {
+        alert('Aucun article trouvé pour cette vente.');
+        return;
+    }
+    printSaleFacture(sale.value);
 };
 
 onMounted(async () => {

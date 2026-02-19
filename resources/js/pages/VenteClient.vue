@@ -61,25 +61,23 @@
 
                     <!-- Formulaire pour nouveau client -->
                     <div v-if="!selectedClient" class="space-y-3">
-                        <div class="grid grid-cols-2 gap-3">
-                            <div>
-                                <label class="block text-sm font-bold text-black dark:text-white mb-2">Nom du client *</label>
-                                <input
-                                    v-model="newClient.name"
-                                    type="text"
-                                    placeholder="Nom complet"
-                                    class="w-full px-4 py-3 border-2 border-black dark:border-gray-600 rounded-xl focus:ring-4 focus:ring-yellow-400 focus:border-yellow-400 bg-white dark:bg-gray-700 text-black dark:text-white"
-                                />
-                            </div>
-                            <div>
-                                <label class="block text-sm font-bold text-black dark:text-white mb-2">Numéro client</label>
-                                <input
-                                    v-model="newClient.client_number"
-                                    type="text"
-                                    placeholder="Numéro unique (optionnel)"
-                                    class="w-full px-4 py-3 border-2 border-black dark:border-gray-600 rounded-xl focus:ring-4 focus:ring-yellow-400 focus:border-yellow-400 bg-white dark:bg-gray-700 text-black dark:text-white"
-                                />
-                            </div>
+                        <div>
+                            <label class="block text-sm font-bold text-black dark:text-white mb-2">Nom du client *</label>
+                            <input
+                                v-model="newClient.name"
+                                type="text"
+                                placeholder="Nom complet"
+                                class="w-full px-4 py-3 border-2 border-black dark:border-gray-600 rounded-xl focus:ring-4 focus:ring-yellow-400 focus:border-yellow-400 bg-white dark:bg-gray-700 text-black dark:text-white"
+                            />
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-black dark:text-white mb-2">Téléphone</label>
+                            <input
+                                v-model="newClient.phone"
+                                type="tel"
+                                placeholder="Numéro de téléphone (optionnel)"
+                                class="w-full px-4 py-3 border-2 border-black dark:border-gray-600 rounded-xl focus:ring-4 focus:ring-yellow-400 focus:border-yellow-400 bg-white dark:bg-gray-700 text-black dark:text-white"
+                            />
                         </div>
                     </div>
                 </div>
@@ -116,7 +114,7 @@
                                     {{ formatPrice(product.price_max) }}
                                 </span>
                                 <span v-else>Non défini</span>
-                                | Stock: {{ product.stock }}
+                                <template v-if="canSeeStock"> | Stock: {{ product.stock }}</template>
                             </div>
                         </button>
                     </div>
@@ -126,7 +124,7 @@
                         <div class="flex justify-between items-center">
                             <div>
                                 <div class="font-bold text-black dark:text-white">{{ selectedProduct.name }}</div>
-                                <div class="text-sm text-gray-600 dark:text-gray-300">
+                                <div v-if="canSeeStock" class="text-sm text-gray-600 dark:text-gray-300">
                                     Stock disponible: {{ selectedProduct.stock }}
                                 </div>
                             </div>
@@ -201,7 +199,7 @@
                             required
                             class="w-full px-4 py-3 border-2 border-black dark:border-gray-600 rounded-xl focus:ring-4 focus:ring-yellow-400 focus:border-yellow-400 bg-white dark:bg-gray-700 text-black dark:text-white"
                         />
-                        <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Stock disponible: {{ selectedProduct.stock }}</p>
+                        <p v-if="canSeeStock" class="text-sm text-gray-600 dark:text-gray-400 mt-1">Stock disponible: {{ selectedProduct.stock }}</p>
                     </div>
                     <button
                         @click="addToCart"
@@ -259,7 +257,7 @@
                                     :max="item.stock"
                                     class="w-20 px-3 py-2 border-2 border-black dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-yellow-400 focus:border-yellow-400 bg-white dark:bg-gray-600 text-black dark:text-white text-center"
                                 />
-                                <span class="text-xs text-gray-600 dark:text-gray-400">Max: {{ item.stock }}</span>
+                                <span v-if="canSeeStock" class="text-xs text-gray-600 dark:text-gray-400">Max: {{ item.stock }}</span>
                             </div>
                         </div>
                     </div>
@@ -270,6 +268,23 @@
                             <span>Total:</span>
                             <span>{{ formatPrice(cartTotal) }}</span>
                         </div>
+                    </div>
+
+                    <!-- Option d'envoi WhatsApp -->
+                    <div v-if="(selectedClient && selectedClient.phone) || (!selectedClient && newClient.phone)" class="mb-4">
+                        <label class="flex items-center gap-3 cursor-pointer">
+                            <input
+                                v-model="sendWhatsApp"
+                                type="checkbox"
+                                class="w-5 h-5 text-yellow-400 border-2 border-black dark:border-gray-600 rounded focus:ring-2 focus:ring-yellow-400 cursor-pointer"
+                            />
+                            <span class="text-sm font-medium text-black dark:text-white">
+                                Envoyer la facture par WhatsApp au client
+                            </span>
+                        </label>
+                        <p class="text-xs text-gray-600 dark:text-gray-400 mt-1 ml-8">
+                            La facture sera automatiquement envoyée au numéro {{ selectedClient ? selectedClient.phone : newClient.phone }}
+                        </p>
                     </div>
 
                     <!-- Boutons d'action -->
@@ -311,34 +326,34 @@
                 <div class="text-gray-700 dark:text-gray-300">Chargement...</div>
             </div>
 
-            <div v-else-if="filteredMovements.length > 0" class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border-2 border-black dark:border-gray-600 overflow-hidden transition-colors duration-200">
+            <div v-else-if="filteredSales.length > 0" class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border-2 border-black dark:border-gray-600 overflow-hidden transition-colors duration-200">
                 <div class="overflow-x-auto">
                     <table class="min-w-full divide-y divide-gray-300 dark:divide-gray-600">
                         <thead class="bg-black dark:bg-gray-700">
                             <tr>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-yellow-400 uppercase tracking-wider">Date</th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-yellow-400 uppercase tracking-wider">Client</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-yellow-400 uppercase tracking-wider">Produit</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-yellow-400 uppercase tracking-wider">Quantité</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-yellow-400 uppercase tracking-wider">Prix unitaire</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-yellow-400 uppercase tracking-wider">Sous-total</th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-yellow-400 uppercase tracking-wider">Référence</th>
+                                <th class="px-6 py-3 text-right text-xs font-medium text-yellow-400 uppercase tracking-wider">Total</th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-yellow-400 uppercase tracking-wider">Actions</th>
                             </tr>
                         </thead>
                         <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-300 dark:divide-gray-600">
-                            <tr v-for="movement in filteredMovements" :key="movement.id" class="hover:bg-yellow-50 dark:hover:bg-gray-700 transition-colors">
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300">{{ formatDate(movement.created_at) }}</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-black dark:text-white">{{ movement.client?.name || '-' }}</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-black dark:text-white">{{ movement.product?.name }}</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-red-600">-{{ movement.quantity }}</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{{ formatPrice(movement.unit_price || 0) }}</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-green-600">{{ formatPrice(movement.subtotal || (movement.quantity * (movement.unit_price || 0))) }}</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300">{{ movement.reference || '-' }}</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm">
+                            <tr
+                                v-for="sale in filteredSales"
+                                :key="sale.id"
+                                class="hover:bg-yellow-50 dark:hover:bg-gray-700 transition-colors cursor-pointer"
+                                @click="goToSaleDetails(sale.id)"
+                            >
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-black dark:text-white">{{ sale.client?.name || '-' }}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300 font-mono">{{ sale.reference || '-' }}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-black dark:text-white text-right">
+                                    {{ formatPrice(getSaleTotal(sale) || 0) }}
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm space-x-2" @click.stop>
                                     <button
-                                        @click="printSale(movement.sale_id || movement.id)"
-                                        class="px-3 py-1 bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300 font-bold rounded-lg border-2 border-blue-600 dark:border-blue-500 hover:bg-blue-200 dark:hover:bg-blue-800/40 transition-colors flex items-center gap-2"
+                                        @click="printSale(sale)"
+                                        class="px-3 py-1 bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300 font-bold rounded-lg border-2 border-blue-600 dark:border-blue-500 hover:bg-blue-200 dark:hover:bg-blue-800/40 transition-colors inline-flex items-center gap-2"
+                                        title="Imprimer la facture"
                                     >
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
@@ -368,16 +383,20 @@ import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import AppLayout from '../components/AppLayout.vue';
 import { useAuth } from '../composables/useAuth';
+import { usePrintSale } from '../composables/usePrintSale';
+import { useRole } from '../composables/useRole';
 import { clientService, productMovementService, productService, saleService } from '../services/api';
 
 const router = useRouter();
 const { user } = useAuth();
+const { canSeeStock } = useRole();
+const { printSale: printSaleFacture } = usePrintSale();
 
 const loading = ref(false);
 const submitting = ref(false);
 const products = ref([]);
 const clients = ref([]);
-const movements = ref([]);
+const sales = ref([]);
 
 // Recherche
 const clientSearch = ref('');
@@ -393,6 +412,7 @@ const selectedProduct = ref(null);
 // Nouveau client
 const newClient = ref({
     name: '',
+    phone: '',
     client_number: '',
 });
 
@@ -402,6 +422,9 @@ const cartItem = ref({
     quantity: 1,
     unitPrice: 0,
 });
+
+// Option d'envoi WhatsApp
+const sendWhatsApp = ref(false);
 
 // Computed
 const canAddToCart = computed(() => {
@@ -439,18 +462,28 @@ const sliderStyle = computed(() => {
     };
 });
 
-const filteredMovements = computed(() => {
+const filteredSales = computed(() => {
     if (!salesSearch.value.trim()) {
-        return movements.value;
+        return sales.value;
     }
     const search = salesSearch.value.toLowerCase();
-    return movements.value.filter(movement => {
-        const productName = movement.product?.name?.toLowerCase() || '';
-        const clientName = movement.client?.name?.toLowerCase() || '';
-        const reference = movement.reference?.toLowerCase() || '';
-        return productName.includes(search) || clientName.includes(search) || reference.includes(search);
+    return sales.value.filter(sale => {
+        const clientName = sale.client?.name?.toLowerCase() || '';
+        const reference = (sale.reference || '').toLowerCase();
+        const productMatch = sale.items?.some(item =>
+            item.product?.name?.toLowerCase().includes(search)
+        );
+        return clientName.includes(search) || reference.includes(search) || productMatch;
     });
 });
+
+const getSaleTotal = (sale) => {
+    if (!sale?.items?.length) return 0;
+    return sale.items.reduce((sum, item) => {
+        const subtotal = item.subtotal ?? (Number(item.quantity) || 0) * (Number(item.unit_price) || 0);
+        return sum + (Number(subtotal) || 0);
+    }, 0);
+};
 
 // Méthodes
 const loadProducts = async () => {
@@ -474,22 +507,8 @@ const loadClients = async () => {
 const loadMovements = async () => {
     loading.value = true;
     try {
-        // Charger les ventes depuis la table sales
-        const sales = await saleService.getAll();
-        // Convertir les ventes en format compatible avec l'affichage actuel
-        movements.value = sales.flatMap(sale =>
-            sale.items.map(item => ({
-                id: item.id,
-                product: item.product,
-                quantity: item.quantity,
-                unit_price: item.unit_price,
-                subtotal: item.subtotal,
-                reference: sale.reference,
-                created_at: sale.created_at,
-                client: sale.client,
-                sale_id: sale.id,
-            }))
-        );
+        const data = await saleService.getAll();
+        sales.value = Array.isArray(data) ? data : [];
     } catch (error) {
         console.error('Erreur lors du chargement des ventes:', error);
         alert('Erreur lors du chargement des ventes');
@@ -530,7 +549,7 @@ const selectClient = (client) => {
     selectedClient.value = client;
     clientSearch.value = '';
     filteredClients.value = [];
-    newClient.value = { name: '', client_number: '' };
+    newClient.value = { name: '', phone: '', client_number: '' };
 };
 
 const clearClient = () => {
@@ -602,7 +621,7 @@ const addToCart = async () => {
 
     // Réinitialiser
     clearProduct();
-    newClient.value = { name: '', client_number: '' };
+    newClient.value = { name: '', phone: '', client_number: '' };
 };
 
 const removeFromCart = (index) => {
@@ -644,21 +663,34 @@ const processSale = async () => {
         }));
 
         // Créer la vente dans la table sales
-        await saleService.create({
+        const clientPhone = selectedClient.value.phone || newClient.value.phone;
+        const response = await saleService.create({
             client_id: selectedClient.value.id,
             items: items,
+            send_whatsapp: sendWhatsApp.value && clientPhone ? true : false,
         });
 
         // Recharger les données
         await loadMovements();
         await loadProducts();
 
+        // Ouvrir WhatsApp si demandé et si le lien est disponible
+        if (sendWhatsApp.value && clientPhone && response.whatsapp_link) {
+            window.open(response.whatsapp_link, '_blank');
+        }
+
         // Vider le panier
         cart.value = [];
         clearClient();
         clearProduct();
+        sendWhatsApp.value = false;
 
         alert('Vente enregistrée avec succès !');
+
+        // Rediriger vers la page de détail de la vente (impression)
+        if (response.sale?.id) {
+            router.push('/sales/' + response.sale.id);
+        }
     } catch (error) {
         console.error('Erreur lors de l\'enregistrement de la vente:', error);
         alert(error.response?.data?.message || error.response?.data?.error || 'Erreur lors de l\'enregistrement de la vente');
@@ -667,222 +699,15 @@ const processSale = async () => {
     }
 };
 
-const confirmDelete = async (movement) => {
-    if (confirm(`Êtes-vous sûr de vouloir supprimer cette vente ? Le stock sera restauré.`)) {
-        try {
-            // Supprimer la vente complète (tous les items seront supprimés en cascade)
-            if (movement.sale_id) {
-                console.log('Suppression de la vente ID:', movement.sale_id);
-                await saleService.delete(movement.sale_id);
-            } else {
-                console.warn('sale_id non disponible, tentative de suppression via productMovementService');
-                // Fallback si sale_id n'est pas disponible
-                await productMovementService.delete(movement.id);
-            }
-            await loadMovements();
-            await loadProducts();
-            alert('Vente supprimée avec succès !');
-        } catch (error) {
-            console.error('Erreur lors de la suppression:', error);
-            console.error('Détails de l\'erreur:', {
-                response: error.response?.data,
-                status: error.response?.status,
-                movement: movement
-            });
-            const errorMessage = error.response?.data?.message || error.response?.data?.error || error.message || 'Erreur lors de la suppression';
-            alert(`Erreur: ${errorMessage}`);
-        }
-    }
+const goToSaleDetails = (saleId) => {
+    if (saleId) router.push(`/sales/${saleId}`);
 };
 
-const printSale = (saleId) => {
-    // Grouper tous les items de la vente
-    const saleItems = movements.value.filter(m => m.sale_id === saleId);
-
-    if (saleItems.length === 0) {
-        alert('Aucun item trouvé pour cette vente');
-        return;
+const printSale = (sale) => {
+    const ok = printSaleFacture(sale);
+    if (!ok) {
+        alert('Aucun article trouvé pour cette vente');
     }
-
-    // Récupérer les informations de la vente depuis le premier item
-    const firstItem = saleItems[0];
-    const client = firstItem.client;
-    const reference = firstItem.reference;
-    const saleDate = firstItem.created_at;
-
-    // Calculer le total
-    const total = saleItems.reduce((sum, item) => {
-        return sum + (item.subtotal || (item.quantity * (item.unit_price || 0)));
-    }, 0);
-
-    // Créer le contenu HTML de la facture
-    const printContent = `
-        <!DOCTYPE html>
-        <html>
-        <head>
-            <title>Facture - ${reference || 'Vente'}</title>
-            <style>
-                @media print {
-                    @page {
-                        margin: 20mm;
-                    }
-                    body {
-                        margin: 0;
-                        padding: 0;
-                    }
-                }
-                body {
-                    font-family: Arial, sans-serif;
-                    padding: 20px;
-                    max-width: 800px;
-                    margin: 0 auto;
-                }
-                .header {
-                    text-align: center;
-                    border-bottom: 3px solid #000;
-                    padding-bottom: 20px;
-                    margin-bottom: 30px;
-                }
-                .header h1 {
-                    margin: 0;
-                    font-size: 28px;
-                    font-weight: bold;
-                }
-                .info-section {
-                    display: flex;
-                    justify-content: space-between;
-                    margin-bottom: 30px;
-                }
-                .info-box {
-                    flex: 1;
-                }
-                .info-box h3 {
-                    margin: 0 0 10px 0;
-                    font-size: 14px;
-                    color: #666;
-                    text-transform: uppercase;
-                }
-                .info-box p {
-                    margin: 5px 0;
-                    font-size: 14px;
-                }
-                table {
-                    width: 100%;
-                    border-collapse: collapse;
-                    margin-bottom: 30px;
-                }
-                th {
-                    background-color: #000;
-                    color: #fbbf24;
-                    padding: 12px;
-                    text-align: left;
-                    font-weight: bold;
-                    border: 1px solid #000;
-                }
-                td {
-                    padding: 10px 12px;
-                    border: 1px solid #ddd;
-                }
-                tr:nth-child(even) {
-                    background-color: #f9f9f9;
-                }
-                .total-section {
-                    text-align: right;
-                    margin-top: 20px;
-                }
-                .total-line {
-                    display: flex;
-                    justify-content: flex-end;
-                    margin: 10px 0;
-                    font-size: 16px;
-                }
-                .total-label {
-                    font-weight: bold;
-                    margin-right: 20px;
-                    width: 150px;
-                }
-                .total-amount {
-                    font-weight: bold;
-                    font-size: 20px;
-                    color: #10b981;
-                }
-                .footer {
-                    margin-top: 50px;
-                    text-align: center;
-                    font-size: 12px;
-                    color: #666;
-                    border-top: 2px solid #ddd;
-                    padding-top: 20px;
-                }
-            </style>
-        </head>
-        <body>
-            <div class="header">
-                <h1>FACTURE</h1>
-                <p style="margin-top: 10px; font-size: 14px;">Référence: ${reference || 'N/A'}</p>
-            </div>
-
-            <div class="info-section">
-                <div class="info-box">
-                    <h3>Informations Client</h3>
-                    <p><strong>Nom:</strong> ${client?.name || 'N/A'}</strong></p>
-                    <p>Téléphone: ${client?.phone || 'N/A'}</p>
-                    ${client?.client_number ? `<p>N° Client: ${client.client_number}</p>` : ''}
-                </div>
-                <div class="info-box" style="text-align: right;">
-                    <h3>Informations Vente</h3>
-                    <p><strong>Date:</strong> ${formatDate(saleDate)}</p>
-                    <p><strong>Référence:</strong> ${reference || 'N/A'}</p>
-                </div>
-            </div>
-
-            <table>
-                <thead>
-                    <tr>
-                        <th>Produit</th>
-                        <th>Quantité</th>
-                        <th>Prix unitaire</th>
-                        <th>Sous-total</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    ${saleItems.map(item => `
-                        <tr>
-                            <td>${item.product?.name || 'N/A'}</td>
-                            <td>${item.quantity}</td>
-                            <td>${formatPrice(item.unit_price || 0)}</td>
-                            <td>${formatPrice(item.subtotal || (item.quantity * (item.unit_price || 0)))}</td>
-                        </tr>
-                    `).join('')}
-                </tbody>
-            </table>
-
-            <div class="total-section">
-                <div class="total-line">
-                    <span class="total-label">TOTAL:</span>
-                    <span class="total-amount">${formatPrice(total)}</span>
-                </div>
-            </div>
-
-            <div class="footer">
-                <p>Merci pour votre achat !</p>
-                <p>Document généré le ${new Date().toLocaleDateString('fr-FR', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</p>
-            </div>
-        </body>
-        </html>
-    `;
-
-    // Ouvrir une nouvelle fenêtre et imprimer
-    const printWindow = window.open('', '_blank');
-    printWindow.document.write(printContent);
-    printWindow.document.close();
-
-    // Attendre que le contenu soit chargé avant d'imprimer
-    printWindow.onload = () => {
-        setTimeout(() => {
-            printWindow.print();
-        }, 250);
-    };
 };
 
 const formatDate = (dateString) => {
@@ -897,11 +722,13 @@ const formatDate = (dateString) => {
 };
 
 const formatPrice = (price) => {
+    const value = Number(price);
+    if (value !== value) return '0 F CFA';
     return new Intl.NumberFormat('fr-FR', {
         style: 'currency',
         currency: 'XOF',
         minimumFractionDigits: 0,
-    }).format(price);
+    }).format(value);
 };
 
 onMounted(async () => {

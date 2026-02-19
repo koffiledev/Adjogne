@@ -8,16 +8,21 @@ import CreateProduct from '../pages/CreateProduct.vue';
 import Dashboard from '../pages/Dashboard.vue';
 import EditProduct from '../pages/EditProduct.vue';
 import EntreeStock from '../pages/EntreeStock.vue';
+import RavitaillementDetails from '../pages/RavitaillementDetails.vue';
 import Home from '../pages/Home.vue';
 import Inventaire from '../pages/Inventaire.vue';
 import Login from '../pages/Login.vue';
 import Parametres from '../pages/Parametres.vue';
+import FormatImpression from '../pages/FormatImpression.vue';
 import ProductMovements from '../pages/ProductMovements.vue';
 import Products from '../pages/Products.vue';
 import Rapports from '../pages/Rapports.vue';
 import Register from '../pages/Register.vue';
+import Invitation from '../pages/Invitation.vue';
 import SaleDetails from '../pages/SaleDetails.vue';
+import SalesList from '../pages/SalesList.vue';
 import ShowProduct from '../pages/ShowProduct.vue';
+import Paiement from '../pages/Paiement.vue';
 import Subscription from '../pages/Subscription.vue';
 import Team from '../pages/Team.vue';
 import VenteClient from '../pages/VenteClient.vue';
@@ -42,6 +47,12 @@ const routes = [
         path: '/login',
         name: 'login',
         component: Login,
+        meta: { requiresGuest: true }
+    },
+    {
+        path: '/invitation/:token',
+        name: 'invitation',
+        component: Invitation,
         meta: { requiresGuest: true }
     },
     {
@@ -79,6 +90,12 @@ const routes = [
         name: 'edit-product',
         component: EditProduct,
         meta: { requiresAuth: true, requiresAdminOrManager: true }
+    },
+    {
+        path: '/sales',
+        name: 'sales-list',
+        component: SalesList,
+        meta: { requiresAuth: true }
     },
     {
         path: '/sales/:id',
@@ -123,6 +140,12 @@ const routes = [
         meta: { requiresAuth: true, requiresAdminOrManager: true }
     },
     {
+        path: '/product-movements/entree/:id',
+        name: 'ravitaillement-details',
+        component: RavitaillementDetails,
+        meta: { requiresAuth: true, requiresAdminOrManager: true }
+    },
+    {
         path: '/product-movements/inventaire',
         name: 'inventaire',
         component: Inventaire,
@@ -141,9 +164,21 @@ const routes = [
         meta: { requiresAuth: true, requiresAdminOrManager: true }
     },
     {
+        path: '/format-impression',
+        name: 'format-impression',
+        component: FormatImpression,
+        meta: { requiresAuth: true, requiresAdminOrManager: true }
+    },
+    {
         path: '/subscription',
         name: 'subscription',
         component: Subscription,
+        meta: { requiresAuth: true }
+    },
+    {
+        path: '/paiement',
+        name: 'paiement',
+        component: Paiement,
         meta: { requiresAuth: true }
     }
 ];

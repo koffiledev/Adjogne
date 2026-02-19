@@ -25,6 +25,8 @@ class User extends Authenticatable
         'shop_name',
         'saas_usage',
         'subscription_plan',
+        'trial_ends_at',
+        'subscription_paid_at',
         'business_type',
         'sector',
         'company_size',
@@ -50,6 +52,8 @@ class User extends Authenticatable
     {
         return [
             'password' => 'hashed',
+            'trial_ends_at' => 'datetime',
+            'subscription_paid_at' => 'datetime',
         ];
     }
 }

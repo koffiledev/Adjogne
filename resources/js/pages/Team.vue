@@ -362,7 +362,7 @@ const resetInviteForm = () => {
 };
 
 const getInvitationLink = (token) => {
-    return `${window.location.origin}/register?token=${token}`;
+    return `${window.location.origin}/invitation/${token}`;
 };
 
 const getWhatsAppLink = (invitation) => {

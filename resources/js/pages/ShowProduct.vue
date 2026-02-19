@@ -5,23 +5,39 @@
         </div>
 
         <div v-else-if="product" class="space-y-6">
+            <!-- Image du produit -->
+            <div
+                v-if="product.image"
+                class="bg-white dark:bg-gray-800 rounded-2xl border-2 border-black dark:border-gray-600 overflow-hidden shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] dark:shadow-[4px_4px_0px_0px_rgba(255,255,255,0.1)]"
+            >
+                <div class="aspect-video w-full max-w-2xl mx-auto bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
+                    <img
+                        :src="`/storage/${product.image}`"
+                        :alt="product.name"
+                        class="w-full h-full object-contain"
+                    />
+                </div>
+            </div>
+
             <!-- En-tête avec boutons d'action -->
             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
                 <div>
-                    <h1 class="text-3xl sm:text-4xl font-black text-black mb-2">{{ product.name }}</h1>
+                    <h1 class="text-3xl sm:text-4xl font-black text-black dark:text-white mb-2">{{ product.name }}</h1>
                     <div class="flex items-center gap-3 flex-wrap">
-                        <span
-                            v-if="product.stock > 0"
-                            class="px-3 py-1 bg-green-100 text-green-800 text-xs font-bold rounded-full border-2 border-green-600"
-                        >
-                            En stock
-                        </span>
-                        <span
-                            v-else
-                            class="px-3 py-1 bg-red-100 text-red-800 text-xs font-bold rounded-full border-2 border-red-600"
-                        >
-                            Rupture de stock
-                        </span>
+                        <template v-if="canSeeStock">
+                            <span
+                                v-if="product.stock > 0"
+                                class="px-3 py-1 bg-green-100 text-green-800 text-xs font-bold rounded-full border-2 border-green-600"
+                            >
+                                En stock
+                            </span>
+                            <span
+                                v-else
+                                class="px-3 py-1 bg-red-100 text-red-800 text-xs font-bold rounded-full border-2 border-red-600"
+                            >
+                                Rupture de stock
+                            </span>
+                        </template>
                         <span v-if="product.category" class="px-3 py-1 bg-yellow-100 text-yellow-800 text-xs font-bold rounded-full border-2 border-yellow-600">
                             {{ product.category.name }}
                         </span>
@@ -68,9 +84,9 @@
                     </div>
                 </div>
 
-                <!-- Carte Prix et Stock -->
+                <!-- Carte Prix (et Stock si admin) -->
                 <div class="bg-white rounded-xl border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] p-6">
-                    <h2 class="text-xl font-black text-black mb-4 border-b-2 border-black pb-2">Prix et Stock</h2>
+                    <h2 class="text-xl font-black text-black mb-4 border-b-2 border-black pb-2">{{ canSeeStock ? 'Prix et Stock' : 'Prix' }}</h2>
                     <div class="space-y-4">
                         <div>
                             <label class="text-sm font-bold text-gray-600 uppercase tracking-wide">Prix minimum</label>
@@ -84,7 +100,7 @@
                                 {{ product.price_max ? formatPrice(product.price_max) + ' FCFA' : 'Non défini' }}
                             </p>
                         </div>
-                        <div>
+                        <div v-if="canSeeStock">
                             <label class="text-sm font-bold text-gray-600 uppercase tracking-wide">Stock disponible</label>
                             <p class="text-3xl font-black mt-1" :class="product.stock <= 5 ? 'text-red-600' : 'text-green-600'">
                                 {{ product.stock }} unités
@@ -129,10 +145,12 @@
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import AppLayout from '../components/AppLayout.vue';
+import { useRole } from '../composables/useRole';
 import { productService } from '../services/api';
 
 const route = useRoute();
 const router = useRouter();
+const { canSeeStock } = useRole();
 
 const loading = ref(false);
 const product = ref(null);

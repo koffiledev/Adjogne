@@ -45,7 +45,7 @@
                 active-class="bg-yellow-200 dark:bg-yellow-500/30 border-black dark:border-yellow-400"
             >
                 <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
-                Entrée
+                Ravitaillement
             </router-link>
             <router-link
                 to="/product-movements/inventaire"

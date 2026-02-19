@@ -30,7 +30,7 @@
                                 >
                                     <option value="">Sélectionner un produit</option>
                                     <option v-for="product in products" :key="product.id" :value="product.id">
-                                        {{ product.name }} (Stock: {{ product.stock }})
+                                        {{ product.name }}{{ canSeeStock ? ` (Stock: ${product.stock})` : '' }}
                                     </option>
                                 </select>
                             </div>
@@ -194,10 +194,10 @@
                                     <th class="px-6 py-3 text-left text-xs font-medium text-yellow-400 uppercase tracking-wider">
                                         Quantité
                                     </th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-yellow-400 uppercase tracking-wider">
+                                    <th v-if="canSeeStock" class="px-6 py-3 text-left text-xs font-medium text-yellow-400 uppercase tracking-wider">
                                         Stock avant
                                     </th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-yellow-400 uppercase tracking-wider">
+                                    <th v-if="canSeeStock" class="px-6 py-3 text-left text-xs font-medium text-yellow-400 uppercase tracking-wider">
                                         Stock après
                                     </th>
                                     <th class="px-6 py-3 text-left text-xs font-medium text-yellow-400 uppercase tracking-wider">
@@ -240,10 +240,10 @@
                                     >
                                         {{ movement.type === 'sortie' ? '-' : '+' }}{{ movement.quantity }}
                                     </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
+                                    <td v-if="canSeeStock" class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
                                         {{ movement.stock_before }}
                                     </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-black">
+                                    <td v-if="canSeeStock" class="px-6 py-4 whitespace-nowrap text-sm font-bold text-black">
                                         {{ movement.stock_after }}
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
@@ -278,10 +278,12 @@ import { computed, onMounted, ref } from 'vue';
 import AppLayout from '../components/AppLayout.vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useAuth } from '../composables/useAuth';
+import { useRole } from '../composables/useRole';
 import { productService, productMovementService } from '../services/api';
 
 const router = useRouter();
 const route = useRoute();
+const { canSeeStock } = useRole();
 const { user } = useAuth();
 const loading = ref(false);
 const submitting = ref(false);
